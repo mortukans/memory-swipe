@@ -37,6 +37,10 @@ export interface Settings {
   dailyReminder: boolean;
   /** Hour of day (0-23, local) for the reminder. */
   reminderHour: number;
+  /** Completed swipe sessions, for timing the App Store rating prompt. */
+  completedSessions: number;
+  /** When we last asked iOS to show the rating prompt (ms), or 0. */
+  lastRatingPromptAt: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,6 +53,8 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   dailyReminder: false,
   reminderHour: 9,
+  completedSessions: 0,
+  lastRatingPromptAt: 0,
 };
 
 export interface SessionRow {
@@ -73,6 +79,10 @@ export interface Storage {
   deleteReviews(ids: string[]): Promise<void>;
   /** Reset progress: clears all decisions. Never touches any media. */
   clearReviews(): Promise<void>;
+
+  /** Cached photo fingerprints (duplicate / similar detection). mod = asset modificationTime. */
+  getFingerprints(): Promise<Map<string, { hash: string; mod: number | null }>>;
+  putFingerprints(rows: { id: string; hash: string; mod: number | null }[]): Promise<void>;
 
   getSettings(): Promise<Settings>;
   saveSettings(patch: Partial<Settings>): Promise<void>;

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
+import { onSessionCompleted } from '../src/review/rating';
 import { useQueue } from '../src/state/queue';
 import { OrbitalCount } from '../src/ui/components/OrbitalCount';
 import { PrimaryButton } from '../src/ui/components/PrimaryButton';
@@ -22,6 +23,12 @@ export default function SessionEnd() {
   useEffect(() => {
     void loadQueue();
   }, [loadQueue]);
+
+  // Counts the session and, at the right moment, shows Apple's rating sheet (once per mount).
+  useEffect(() => {
+    if (reviewed > 0) void onSessionCompleted(kept);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const another = () =>
     router.replace({ pathname: '/swipe', params: { kind: p.kind ?? 'random', key: p.key ?? '', filter: p.filter ?? '', title: p.title ?? '' } });

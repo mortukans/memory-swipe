@@ -15,13 +15,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: APP_NAME,
   slug: 'memory-swipe',
   scheme: 'memoryswipe',
-  version: '1.1.1',
+  version: '1.2.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   locales: { en: './locales/en.json', lv: './locales/lv.json' },
   ios: {
     bundleIdentifier: BUNDLE_ID,
+    appleTeamId: 'QTWDCAAT9P',
     supportsTablet: false,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
@@ -78,6 +79,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // (Config mods run in reverse registration order, so ours must be registered first to run last.)
     './tools/ci/with-local-notifications-only.js',
     'expo-notifications',
+    // Native targets in /targets (the "On this day" Home Screen widget).
+    '@bacons/apple-targets',
   ],
   experiments: { typedRoutes: true },
 });

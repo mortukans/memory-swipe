@@ -49,6 +49,11 @@ export function createStorage(): Storage {
             decided_at INTEGER NOT NULL,
             mod_marker INTEGER
           );
+          CREATE TABLE IF NOT EXISTS fingerprint (
+            id TEXT PRIMARY KEY NOT NULL,
+            hash TEXT NOT NULL,
+            mod INTEGER
+          );
           CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY NOT NULL,
             value TEXT NOT NULL
@@ -115,6 +120,21 @@ export function createStorage(): Storage {
     async clearReviews() {
       const d = await db();
       await d.runAsync('DELETE FROM asset_review');
+    },
+
+    async getFingerprints() {
+      const d = await db();
+      const rows = await d.getAllAsync<{ id: string; hash: string; mod: number | null }>('SELECT id, hash, mod FROM fingerprint');
+      return new Map(rows.map((r) => [r.id, { hash: r.hash, mod: r.mod }]));
+    },
+    async putFingerprints(rows) {
+      if (rows.length === 0) return;
+      const d = await db();
+      await d.withTransactionAsync(async () => {
+        for (const r of rows) {
+          await d.runAsync('INSERT OR REPLACE INTO fingerprint (id, hash, mod) VALUES (?, ?, ?)', r.id, r.hash, r.mod);
+        }
+      });
     },
 
     async getSettings() {
