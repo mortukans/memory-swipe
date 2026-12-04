@@ -14,6 +14,7 @@ export function createMemoryStorage(seed?: {
   for (const r of seed?.reviews ?? []) reviews.set(r.id, r);
   let settings: Settings = { ...DEFAULT_SETTINGS, ...seed?.settings };
   const sessions = new Map<string, SessionRow>();
+  const fingerprints = new Map<string, { hash: string; mod: number | null }>();
 
   return {
     async init() {},
@@ -35,6 +36,13 @@ export function createMemoryStorage(seed?: {
     },
     async clearReviews() {
       reviews.clear();
+    },
+
+    async getFingerprints() {
+      return new Map(fingerprints);
+    },
+    async putFingerprints(rows) {
+      for (const r of rows) fingerprints.set(r.id, { hash: r.hash, mod: r.mod });
     },
 
     async getSettings() {

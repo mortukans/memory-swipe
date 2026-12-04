@@ -64,7 +64,9 @@
     "onThisDay": "Šajā dienā",
     "onThisDaySub_zero": "{{count}} atmiņu no šīs dienas iepriekšējos gados",
     "onThisDaySub_one": "{{count}} atmiņa no šīs dienas iepriekšējos gados",
-    "onThisDaySub_other": "{{count}} atmiņas no šīs dienas iepriekšējos gados"
+    "onThisDaySub_other": "{{count}} atmiņas no šīs dienas iepriekšējos gados",
+    "similar": "Dublikāti un līdzīgās",
+    "similarSub": "Atrodi gandrīz vienādus kadrus un paturi labāko"
   },
   "filter": {
     "all": "Viss",
@@ -216,5 +218,37 @@
   "favorite": {
     "failed": "Neizdevās atjaunināt izlasi",
     "failedBody": "Photos nepieņēma izmaiņu. Mēģini vēlreiz pēc brīža."
+  },
+  "similar": {
+    "eyebrow": "Atbrīvo vietu",
+    "title": "Dublikāti un\nlīdzīgi kadri.",
+    "body": "Bildes, kas izskatās gandrīz vienādas, atrastas tavā iPhone. Labākā ir izvēlēta tavā vietā; pieskaries jebkurai bildei, lai mainītu, kas paliek.",
+    "preparing": "Gatavojamies…",
+    "scanning": "Salīdzinām bildes… {{done}} no {{total}} ({{pct}}%)",
+    "found_zero": "Atrastas {{count}} grupas",
+    "found_one": "Atrasta {{count}} grupa",
+    "found_other": "Atrastas {{count}} grupas",
+    "noneTitle": "Līdzīgu bilžu nav",
+    "noneBody": "Tavā bibliotēkā šobrīd nav dublikātu vai gandrīz vienādu kadru. Jaunās bildes pārbaudīsim nākamreiz.",
+    "duplicates_zero": "{{count}} dublikātu",
+    "duplicates_one": "{{count}} dublikāts",
+    "duplicates_other": "{{count}} dublikāti",
+    "similar_zero": "{{count}} līdzīgu kadru",
+    "similar_one": "{{count}} līdzīgs kadrs",
+    "similar_other": "{{count}} līdzīgi kadri",
+    "best": "Labākā",
+    "keepState": "Paturēt",
+    "asideState": "Atlikt",
+    "tileHint": "Pieskaries divreiz, lai pārslēgtu starp paturēt un atlikt",
+    "setAsideBtn_zero": "Atlikt {{count}}",
+    "setAsideBtn_one": "Atlikt {{count}}",
+    "setAsideBtn_other": "Atlikt {{count}}",
+    "keepAllBtn": "Paturēt visas",
+    "skip": "Izlaist",
+    "setAside_zero": "Atliktas {{count}} bildes. Izdzēs tās sadaļā «Pārskatīt», kad būsi gatavs.",
+    "setAside_one": "Atlikta {{count}} bilde. Izdzēs to sadaļā «Pārskatīt», kad būsi gatavs.",
+    "setAside_other": "Atliktas {{count}} bildes. Izdzēs tās sadaļā «Pārskatīt», kad būsi gatavs.",
+    "openReview": "Atvērt «Pārskatīt»",
+    "rescan": "Meklēt vēlreiz"
   }
 }

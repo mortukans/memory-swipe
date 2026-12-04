@@ -100,6 +100,7 @@ export default function RootLayout() {
             <Stack.Screen name="swipe" options={{ animation: reduce ? 'fade' : 'fade_from_bottom', animationDuration: reduce ? 150 : 420 }} />
             <Stack.Screen name="session-end" options={{ animation: 'fade', animationDuration: reduce ? 150 : 450 }} />
             <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="similar" />
           </Stack>
         </Bootstrap>
       </SafeAreaProvider>

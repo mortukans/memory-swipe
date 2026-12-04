@@ -59,7 +59,9 @@
     "stories_other": "{{count}} stories",
     "onThisDay": "On this day",
     "onThisDaySub_one": "{{count}} memory from this day in past years",
-    "onThisDaySub_other": "{{count}} memories from this day in past years"
+    "onThisDaySub_other": "{{count}} memories from this day in past years",
+    "similar": "Duplicates & similar",
+    "similarSub": "Find near-identical shots and keep the best"
   },
   "filter": {
     "all": "All",
@@ -199,5 +201,32 @@
   "favorite": {
     "failed": "Couldn't update Favourites",
     "failedBody": "Photos did not accept the change. Try again in a moment."
+  },
+  "similar": {
+    "eyebrow": "Make some room",
+    "title": "Duplicates &\nsimilar shots.",
+    "body": "Photos that look almost the same, found on your iPhone. The best one is chosen for you; tap any photo to change what stays.",
+    "preparing": "Getting ready…",
+    "scanning": "Comparing photos… {{done}} of {{total}} ({{pct}}%)",
+    "found_one": "{{count}} group found",
+    "found_other": "{{count}} groups found",
+    "noneTitle": "No look-alikes found",
+    "noneBody": "Your library has no duplicate or near-identical shots right now. New photos are checked next time.",
+    "duplicates_one": "{{count}} duplicate",
+    "duplicates_other": "{{count}} duplicates",
+    "similar_one": "{{count}} similar shot",
+    "similar_other": "{{count}} similar shots",
+    "best": "Best",
+    "keepState": "Keep",
+    "asideState": "Set aside",
+    "tileHint": "Double-tap to switch between keep and set aside",
+    "setAsideBtn_one": "Set aside {{count}}",
+    "setAsideBtn_other": "Set aside {{count}}",
+    "keepAllBtn": "Keep all",
+    "skip": "Skip",
+    "setAside_one": "{{count}} photo set aside. Delete it from the Review tab when you are ready.",
+    "setAside_other": "{{count}} photos set aside. Delete them from the Review tab when you are ready.",
+    "openReview": "Open Review",
+    "rescan": "Scan again"
   }
 }

@@ -27,6 +27,19 @@ function buildSamples(): MediaItem[] {
       isFavorite: i % 11 === 0,
     });
   }
+  // A burst of the same scene (same image) so "Similar photos" has something to show in the demo.
+  for (const n of [1, 2, 3]) {
+    items.push({
+      id: `mock-burst-${n}`,
+      kind: 'photo',
+      creationTime: now - 3 * 86_400_000 + n * 2000,
+      modificationTime: now,
+      durationSec: null,
+      width: n === 2 ? 1600 : 1200,
+      height: n === 2 ? 2133 : 1600,
+      isFavorite: false,
+    });
+  }
   // Same calendar day in past years, so "On this day" has something to show in the demo.
   const today = new Date();
   for (const yearsAgo of [1, 2, 4]) {
@@ -80,7 +93,7 @@ export const adapter: MediaAdapter = {
   },
   async resolvePreview(item): Promise<MediaPreview> {
     const uri =
-      item.kind === 'video' ? SAMPLE_VIDEO : `https://picsum.photos/seed/${item.id}/900/1200`;
+      item.kind === 'video' ? SAMPLE_VIDEO : `https://picsum.photos/seed/${item.id.startsWith('mock-burst-') ? 'mock-burst' : item.id}/900/1200`;
     return {
       id: item.id,
       kind: item.kind,

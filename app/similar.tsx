@@ -1,0 +1,229 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AccessibilityInfo, ActivityIndicator, FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import type { SimilarGroup } from '../src/similar/core';
+import { useQueue } from '../src/state/queue';
+import { useSettings } from '../src/state/settings';
+import { useSimilar } from '../src/state/similar';
+import { Callout } from '../src/ui/components/Callout';
+import { PrimaryButton } from '../src/ui/components/PrimaryButton';
+import { Screen } from '../src/ui/components/Screen';
+import { T } from '../src/ui/components/Text';
+import { TopBar } from '../src/ui/components/TopBar';
+import { dateLabel } from '../src/ui/format';
+import { haptic } from '../src/ui/haptics';
+import { useTheme } from '../src/ui/theme';
+import { useThumbs } from '../src/ui/useThumbs';
+
+function announce(text: string) {
+  try {
+    AccessibilityInfo.announceForAccessibility(text);
+  } catch {
+    /* web */
+  }
+}
+
+/**
+ * Duplicates & similar shots. Each group suggests one photo to keep (a Favorite, else
+ * the sharpest/largest, else the newest). Tap photos to change what stays. "Set aside"
+ * moves the rest into Review — nothing is deleted here.
+ */
+export default function Similar() {
+  const { t } = useTranslation();
+  const status = useSimilar((s) => s.status);
+  const done = useSimilar((s) => s.done);
+  const total = useSimilar((s) => s.total);
+  const groups = useSimilar((s) => s.groups);
+  const scan = useSimilar((s) => s.scan);
+  const loadQueue = useQueue((s) => s.load);
+  const [banner, setBanner] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (useSimilar.getState().status === 'idle') void scan();
+    }, [scan]),
+  );
+
+  const scanning = status === 'scanning';
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  return (
+    <Screen>
+      <TopBar eyebrow={t('similar.eyebrow')} backLabel={t('action.back')} />
+      <FlatList
+        data={scanning ? [] : groups}
+        keyExtractor={(g) => g.id}
+        contentContainerStyle={{ paddingBottom: 40, gap: 14 }}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={4}
+        windowSize={5}
+        ListHeaderComponent={
+          <View style={{ gap: 10, marginBottom: 6 }}>
+            <T variant="title" accessibilityRole="header">
+              {t('similar.title')}
+            </T>
+            <T variant="body" tone="secondary">
+              {t('similar.body')}
+            </T>
+            {banner ? <Callout>{banner}</Callout> : null}
+            {scanning ? (
+              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }} accessibilityLiveRegion="polite">
+                <ActivityIndicator />
+                <T variant="meta" tone="secondary">
+                  {total > 0 ? t('similar.scanning', { done, total, pct }) : t('similar.preparing')}
+                </T>
+              </View>
+            ) : groups.length > 0 ? (
+              <T variant="eyebrow" tone="secondary" style={{ marginTop: 6 }}>
+                {t('similar.found', { count: groups.length })}
+              </T>
+            ) : status === 'done' ? (
+              <Callout title={t('similar.noneTitle')}>{t('similar.noneBody')}</Callout>
+            ) : null}
+          </View>
+        }
+        renderItem={({ item }) => (
+          <GroupCard
+            group={item}
+            onResolved={(n) => {
+              const msg = t('similar.setAside', { count: n });
+              setBanner(msg);
+              announce(msg);
+              void loadQueue();
+            }}
+          />
+        )}
+        ListFooterComponent={
+          !scanning && status === 'done' ? (
+            <View style={{ marginTop: 18, gap: 8 }}>
+              <PrimaryButton label={t('similar.openReview')} variant="ghost" arrow={false} onPress={() => router.navigate('/review')} />
+              <PrimaryButton label={t('similar.rescan')} variant="ghost" arrow={false} onPress={() => void scan()} />
+            </View>
+          ) : null
+        }
+      />
+    </Screen>
+  );
+}
+
+function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (setAside: number) => void }) {
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const hapticsOn = useSettings((s) => s.settings.haptics);
+  const resolve = useSimilar((s) => s.resolve);
+  const dismiss = useSimilar((s) => s.dismiss);
+  const thumbs = useThumbs(group.items, group.items.length);
+  const [keep, setKeep] = useState<Set<string>>(() => new Set([group.bestId]));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setKeep(new Set([group.bestId])), [group.bestId]);
+
+  const size = Math.min(132, Math.floor((width - 40 - 24) / 2.4));
+  const toRemove = group.items.length - keep.size;
+
+  const toggle = (id: string) => {
+    haptic('select', hapticsOn);
+    setKeep((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        if (next.size > 1) next.delete(id); // always keep at least one
+      } else next.add(id);
+      return next;
+    });
+  };
+
+  return (
+    <View style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.tile, borderWidth: 1, borderColor: theme.colors.line, padding: 14, gap: 12 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+        <T variant="label">{group.kind === 'duplicate' ? t('similar.duplicates', { count: group.items.length }) : t('similar.similar', { count: group.items.length })}</T>
+        <T variant="meta" tone="secondary">
+          {dateLabel(i18n.language, group.items[0].creationTime)}
+        </T>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        {group.items.map((it, idx) => {
+          const kept = keep.has(it.id);
+          const uri = thumbs[it.id] ?? it.id;
+          return (
+            <Pressable
+              key={it.id}
+              onPress={() => toggle(it.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: kept }}
+              accessibilityLabel={`${t('a11y.photo')}, ${t('a11y.indexOf', { index: idx + 1, total: group.items.length })}, ${kept ? t('similar.keepState') : t('similar.asideState')}`}
+              accessibilityHint={t('similar.tileHint')}
+              style={{ width: size, gap: 6 }}
+            >
+              <View
+                style={{
+                  width: size,
+                  height: size * 1.25,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  backgroundColor: theme.colors.imageBg,
+                  borderWidth: 3,
+                  borderColor: kept ? theme.colors.accent : 'transparent',
+                }}
+                accessibilityIgnoresInvertColors
+              >
+                <Image source={{ uri }} style={{ flex: 1, opacity: kept ? 1 : 0.55 }} contentFit="cover" recyclingKey={it.id} />
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 6,
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: kept ? theme.colors.accent : theme.colors.removeTint,
+                  }}
+                >
+                  <Ionicons name={kept ? 'checkmark' : 'remove'} size={16} color={kept ? theme.colors.ink : theme.colors.removeIcon} />
+                </View>
+                {it.isFavorite ? (
+                  <View style={{ position: 'absolute', bottom: 6, left: 6 }}>
+                    <Ionicons name="heart" size={16} color="#FFFFFF" />
+                  </View>
+                ) : null}
+              </View>
+              <T variant="meta" tone="secondary" style={{ fontSize: 11, textAlign: 'center' }} numberOfLines={1}>
+                {it.id === group.bestId ? t('similar.best') : kept ? t('similar.keepState') : t('similar.asideState')}
+              </T>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <PrimaryButton
+            label={toRemove > 0 ? t('similar.setAsideBtn', { count: toRemove }) : t('similar.keepAllBtn')}
+            variant={toRemove > 0 ? 'ink' : 'lime'}
+            arrow={false}
+            loading={busy}
+            onPress={() => {
+              setBusy(true);
+              void resolve(group.id, [...keep])
+                .then((n) => onResolved(n))
+                .finally(() => setBusy(false));
+            }}
+          />
+        </View>
+        <Pressable
+          onPress={() => dismiss(group.id)}
+          accessibilityRole="button"
+          accessibilityLabel={t('similar.skip')}
+          style={{ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <T variant="label" tone="secondary">
+            {t('similar.skip')}
+          </T>
+        </Pressable>
+      </View>
+    </View>
+  );
+}

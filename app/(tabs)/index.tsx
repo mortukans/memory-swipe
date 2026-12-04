@@ -127,6 +127,9 @@ export default function Discover() {
               <Tile title={t('discover.photos')} sub={t('discover.moments', { count: photoCount })} onPress={() => go('photos', t('discover.photos'))} />
               <Tile title={t('discover.videos')} sub={t('discover.stories', { count: videoCount })} onPress={() => go('videos', t('discover.videos'))} />
             </View>
+            <View style={{ marginTop: 10 }}>
+              <Tile title={t('discover.similar')} sub={t('discover.similarSub')} onPress={() => router.push('/similar')} />
+            </View>
             {!dailyReminder ? (
               <View style={{ marginTop: 16, gap: 8 }}>
                 <Callout title={t('reminder.nudgeTitle')}>{t('reminder.nudgeBody')}</Callout>
