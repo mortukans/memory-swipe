@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Mettre {{count}} de côté",
     "setAsideBtn_other": "Mettre {{count}} de côté",
     "setAside_one": "{{count}} photo mise de côté. Supprime-la depuis l’onglet Revoir quand tu veux.",
-    "setAside_other": "{{count}} photos mises de côté. Supprime-les depuis l’onglet Revoir quand tu veux."
+    "setAside_other": "{{count}} photos mises de côté. Supprime-les depuis l’onglet Revoir quand tu veux.",
+    "sortBtn": "Trier",
+    "sortHint": "Balayez ce groupe photo par photo"
   }
 }

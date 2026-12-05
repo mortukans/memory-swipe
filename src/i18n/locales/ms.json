@@ -207,6 +207,8 @@
     "duplicates_other": "{{count}} duplikat",
     "similar_other": "{{count}} foto serupa",
     "setAsideBtn_other": "Ketepikan {{count}}",
-    "setAside_other": "{{count}} foto diketepikan. Padam dari tab Semak apabila anda bersedia."
+    "setAside_other": "{{count}} foto diketepikan. Padam dari tab Semak apabila anda bersedia.",
+    "sortBtn": "Isih",
+    "sortHint": "Leret kumpulan ini satu foto pada satu masa"
   }
 }

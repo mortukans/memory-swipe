@@ -229,6 +229,8 @@
     "setAsideBtn_one": "{{count}} apart leggen",
     "setAsideBtn_other": "{{count}} apart leggen",
     "setAside_one": "{{count}} foto apart gelegd. Verwijder hem via het tabblad Bekijken wanneer je er klaar voor bent.",
-    "setAside_other": "{{count}} foto’s apart gelegd. Verwijder ze via het tabblad Bekijken wanneer je er klaar voor bent."
+    "setAside_other": "{{count}} foto’s apart gelegd. Verwijder ze via het tabblad Bekijken wanneer je er klaar voor bent.",
+    "sortBtn": "Sorteren",
+    "sortHint": "Veeg foto voor foto door deze groep"
   }
 }

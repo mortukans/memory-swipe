@@ -229,6 +229,8 @@
     "setAside_one": "{{count}} photo set aside. Delete it from the Review tab when you are ready.",
     "setAside_other": "{{count}} photos set aside. Delete them from the Review tab when you are ready.",
     "openReview": "Open Review",
-    "rescan": "Scan again"
+    "rescan": "Scan again",
+    "sortBtn": "Sort",
+    "sortHint": "Swipe through this group one photo at a time"
   }
 }

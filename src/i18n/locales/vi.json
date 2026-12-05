@@ -207,6 +207,8 @@
     "duplicates_other": "{{count}} ảnh trùng lặp",
     "similar_other": "{{count}} ảnh tương tự",
     "setAsideBtn_other": "Để {{count}} sang bên",
-    "setAside_other": "Đã để {{count}} ảnh sang bên. Xoá trong thẻ Xem lại khi bạn sẵn sàng."
+    "setAside_other": "Đã để {{count}} ảnh sang bên. Xoá trong thẻ Xem lại khi bạn sẵn sàng.",
+    "sortBtn": "Sắp xếp",
+    "sortHint": "Vuốt qua nhóm này từng ảnh một"
   }
 }

@@ -273,6 +273,8 @@
     "setAside_one": "Odłożono {{count}} zdjęcie. Usuń je w karcie Przejrzyj, gdy będziesz gotów.",
     "setAside_few": "Odłożono {{count}} zdjęcia. Usuń je w karcie Przejrzyj, gdy będziesz gotów.",
     "setAside_many": "Odłożono {{count}} zdjęć. Usuń je w karcie Przejrzyj, gdy będziesz gotów.",
-    "setAside_other": "Odłożono {{count}} zdjęcia. Usuń je w karcie Przejrzyj, gdy będziesz gotów."
+    "setAside_other": "Odłożono {{count}} zdjęcia. Usuń je w karcie Przejrzyj, gdy będziesz gotów.",
+    "sortBtn": "Sortuj",
+    "sortHint": "Przewijaj tę grupę zdjęcie po zdjęciu"
   }
 }

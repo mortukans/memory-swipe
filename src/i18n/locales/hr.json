@@ -251,6 +251,8 @@
     "setAsideBtn_other": "Odvoji {{count}}",
     "setAside_one": "{{count}} fotografija odvojena. Izbriši je na kartici Pregled kad budeš spreman.",
     "setAside_few": "{{count}} fotografije odvojene. Izbriši ih na kartici Pregled kad budeš spreman.",
-    "setAside_other": "{{count}} fotografija odvojeno. Izbriši ih na kartici Pregled kad budeš spreman."
+    "setAside_other": "{{count}} fotografija odvojeno. Izbriši ih na kartici Pregled kad budeš spreman.",
+    "sortBtn": "Razvrstaj",
+    "sortHint": "Prijeđite kroz ovu skupinu fotografiju po fotografiju"
   }
 }

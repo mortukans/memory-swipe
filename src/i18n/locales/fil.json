@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Ibukod ang {{count}}",
     "setAsideBtn_other": "Ibukod ang {{count}}",
     "setAside_one": "{{count}} larawan ang ibinukod. Burahin ito sa tab na Suriin kapag handa ka na.",
-    "setAside_other": "{{count}} larawan ang ibinukod. Burahin ang mga ito sa tab na Suriin kapag handa ka na."
+    "setAside_other": "{{count}} larawan ang ibinukod. Burahin ang mga ito sa tab na Suriin kapag handa ka na.",
+    "sortBtn": "Ayusin",
+    "sortHint": "Mag-swipe sa pangkat na ito nang isa-isang larawan"
   }
 }

@@ -140,6 +140,16 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
     });
   };
 
+  // Swipe this group one photo at a time in the familiar deck. Decisions persist to
+  // Review just like any session; we drop the card from the triage list so it isn't
+  // also resolved by the buttons.
+  const openSwipe = () => {
+    haptic('select', hapticsOn);
+    const title = group.kind === 'duplicate' ? t('similar.duplicates', { count: group.items.length }) : t('similar.similar', { count: group.items.length });
+    dismiss(group.id);
+    router.push({ pathname: '/swipe', params: { kind: 'similar-group', key: group.id, title } });
+  };
+
   return (
     <View style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.tile, borderWidth: 1, borderColor: theme.colors.line, padding: 14, gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -203,7 +213,7 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
           );
         })}
       </ScrollView>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <PrimaryButton
             label={toRemove > 0 ? t('similar.setAsideBtn', { count: toRemove }) : t('similar.keepAllBtn')}
@@ -219,10 +229,30 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
           />
         </View>
         <Pressable
+          onPress={openSwipe}
+          accessibilityRole="button"
+          accessibilityLabel={t('similar.sortBtn')}
+          accessibilityHint={t('similar.sortHint')}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            minHeight: 56,
+            paddingHorizontal: 14,
+            borderRadius: theme.radius.tile,
+            borderWidth: 1,
+            borderColor: theme.colors.line,
+            backgroundColor: theme.colors.surface,
+          }}
+        >
+          <Ionicons name="swap-horizontal" size={18} color={theme.colors.ink} />
+          <T variant="label">{t('similar.sortBtn')}</T>
+        </Pressable>
+        <Pressable
           onPress={() => dismiss(group.id)}
           accessibilityRole="button"
           accessibilityLabel={t('similar.skip')}
-          style={{ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
+          style={{ minWidth: 48, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
         >
           <T variant="label" tone="secondary">
             {t('similar.skip')}

@@ -207,6 +207,8 @@
     "duplicates_other": "{{count}} 張重複",
     "similar_other": "{{count}} 張相似照片",
     "setAsideBtn_other": "擱置 {{count}} 張",
-    "setAside_other": "已擱置 {{count}} 張照片。準備好後在「檢查」標籤頁刪除。"
+    "setAside_other": "已擱置 {{count}} 張照片。準備好後在「檢查」標籤頁刪除。",
+    "sortBtn": "整理",
+    "sortHint": "逐張滑動瀏覽這個群組"
   }
 }

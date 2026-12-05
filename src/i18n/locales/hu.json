@@ -229,6 +229,8 @@
     "setAsideBtn_one": "{{count}} félretevése",
     "setAsideBtn_other": "{{count}} félretevése",
     "setAside_one": "{{count}} fotó félretéve. Töröld az Átnézés lapon, amikor készen állsz.",
-    "setAside_other": "{{count}} fotó félretéve. Töröld őket az Átnézés lapon, amikor készen állsz."
+    "setAside_other": "{{count}} fotó félretéve. Töröld őket az Átnézés lapon, amikor készen állsz.",
+    "sortBtn": "Rendezés",
+    "sortHint": "Pöccints végig a csoporton fotóról fotóra"
   }
 }

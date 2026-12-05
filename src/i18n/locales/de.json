@@ -229,6 +229,8 @@
     "setAsideBtn_one": "{{count}} zurücklegen",
     "setAsideBtn_other": "{{count}} zurücklegen",
     "setAside_one": "{{count}} Foto zurückgelegt. Lösch es im Tab „Prüfen“, wenn du bereit bist.",
-    "setAside_other": "{{count}} Fotos zurückgelegt. Lösch sie im Tab „Prüfen“, wenn du bereit bist."
+    "setAside_other": "{{count}} Fotos zurückgelegt. Lösch sie im Tab „Prüfen“, wenn du bereit bist.",
+    "sortBtn": "Sortieren",
+    "sortHint": "Wische Foto für Foto durch diese Gruppe"
   }
 }

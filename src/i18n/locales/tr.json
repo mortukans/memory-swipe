@@ -229,6 +229,8 @@
     "setAsideBtn_one": "{{count}} ayır",
     "setAsideBtn_other": "{{count}} ayır",
     "setAside_one": "{{count}} fotoğraf ayrıldı. Hazır olduğunda Gözden geçir sekmesinden sil.",
-    "setAside_other": "{{count}} fotoğraf ayrıldı. Hazır olduğunda Gözden geçir sekmesinden sil."
+    "setAside_other": "{{count}} fotoğraf ayrıldı. Hazır olduğunda Gözden geçir sekmesinden sil.",
+    "sortBtn": "Ayıkla",
+    "sortHint": "Bu grubu tek tek kaydırarak ayıklayın"
   }
 }

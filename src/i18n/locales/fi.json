@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Laita {{count}} sivuun",
     "setAsideBtn_other": "Laita {{count}} sivuun",
     "setAside_one": "{{count}} kuva laitettu sivuun. Poista se Tarkista-välilehdeltä, kun olet valmis.",
-    "setAside_other": "{{count}} kuvaa laitettu sivuun. Poista ne Tarkista-välilehdeltä, kun olet valmis."
+    "setAside_other": "{{count}} kuvaa laitettu sivuun. Poista ne Tarkista-välilehdeltä, kun olet valmis.",
+    "sortBtn": "Lajittele",
+    "sortHint": "Pyyhkäise tämä ryhmä kuva kerrallaan"
   }
 }

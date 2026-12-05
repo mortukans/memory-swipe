@@ -207,6 +207,8 @@
     "duplicates_other": "{{count}} 张重复",
     "similar_other": "{{count}} 张相似照片",
     "setAsideBtn_other": "搁置 {{count}} 张",
-    "setAside_other": "已搁置 {{count}} 张照片。准备好后在“检查”标签页删除。"
+    "setAside_other": "已搁置 {{count}} 张照片。准备好后在“检查”标签页删除。",
+    "sortBtn": "整理",
+    "sortHint": "逐张滑动浏览这个分组"
   }
 }

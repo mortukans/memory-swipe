@@ -207,6 +207,8 @@
     "duplicates_other": "{{count}} duplikat",
     "similar_other": "{{count}} foto serupa",
     "setAsideBtn_other": "Sisihkan {{count}}",
-    "setAside_other": "{{count}} foto disisihkan. Hapus dari tab Tinjau saat kamu siap."
+    "setAside_other": "{{count}} foto disisihkan. Hapus dari tab Tinjau saat kamu siap.",
+    "sortBtn": "Urutkan",
+    "sortHint": "Geser grup ini satu foto demi satu"
   }
 }

@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Aparta’n {{count}}",
     "setAsideBtn_other": "Aparta’n {{count}}",
     "setAside_one": "{{count}} foto apartada. Esborra-la a la pestanya Revisa quan estiguis a punt.",
-    "setAside_other": "{{count}} fotos apartades. Esborra-les a la pestanya Revisa quan estiguis a punt."
+    "setAside_other": "{{count}} fotos apartades. Esborra-les a la pestanya Revisa quan estiguis a punt.",
+    "sortBtn": "Ordena",
+    "sortHint": "Llisca per aquest grup foto a foto"
   }
 }

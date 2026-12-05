@@ -273,6 +273,8 @@
     "setAside_one": "Odložená {{count}} fotka. Vymaž ju na karte Kontrola, keď budeš pripravený.",
     "setAside_few": "Odložené {{count}} fotky. Vymaž ich na karte Kontrola, keď budeš pripravený.",
     "setAside_many": "Odložených {{count}} fotiek. Vymaž ich na karte Kontrola, keď budeš pripravený.",
-    "setAside_other": "Odložených {{count}} fotiek. Vymaž ich na karte Kontrola, keď budeš pripravený."
+    "setAside_other": "Odložených {{count}} fotiek. Vymaž ich na karte Kontrola, keď budeš pripravený.",
+    "sortBtn": "Triediť",
+    "sortHint": "Prejdite touto skupinou fotku po fotke"
   }
 }

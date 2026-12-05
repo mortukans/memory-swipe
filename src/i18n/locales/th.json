@@ -207,6 +207,8 @@
     "duplicates_other": "รูปซ้ำ {{count}} รูป",
     "similar_other": "รูปคล้ายกัน {{count}} รูป",
     "setAsideBtn_other": "พักไว้ {{count}}",
-    "setAside_other": "พัก {{count}} รูปไว้แล้ว ลบในแท็บตรวจดูเมื่อคุณพร้อม"
+    "setAside_other": "พัก {{count}} รูปไว้แล้ว ลบในแท็บตรวจดูเมื่อคุณพร้อม",
+    "sortBtn": "จัดเรียง",
+    "sortHint": "ปัดดูกลุ่มนี้ทีละรูป"
   }
 }

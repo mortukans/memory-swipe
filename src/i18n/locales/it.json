@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Metti da parte {{count}}",
     "setAsideBtn_other": "Metti da parte {{count}}",
     "setAside_one": "{{count}} foto messa da parte. Eliminala dalla scheda Rivedi quando sei pronto.",
-    "setAside_other": "{{count}} foto messe da parte. Eliminale dalla scheda Rivedi quando sei pronto."
+    "setAside_other": "{{count}} foto messe da parte. Eliminale dalla scheda Rivedi quando sei pronto.",
+    "sortBtn": "Ordina",
+    "sortHint": "Scorri questo gruppo foto per foto"
   }
 }
