@@ -133,6 +133,15 @@ async function candidatesFor(c: CollectionRef, filter: MediaFilter | null | unde
     case 'on-this-day':
       base = onThisDay(items);
       break;
+    case 'similar-group': {
+      // key is a pipe-joined id list (one duplicate/similar group). Keep its order.
+      const byId = new Map(items.map((i) => [i.id, i] as const));
+      base = c.key
+        .split('|')
+        .map((id) => byId.get(id))
+        .filter((i): i is MediaItem => !!i);
+      break;
+    }
     case 'random':
     default:
       base = items;
@@ -179,20 +188,23 @@ export const useSession = create<SessionState>((set, get) => ({
     if (gen !== startSeq) return;
     const { settings } = useSettings.getState();
     const onThisDayScope = collection.kind === 'on-this-day';
-    // "On this day" is a memory lane, not a cleanup batch: every memory from this date is
-    // shown again, even ones kept before. Only items already waiting for deletion are left out.
-    const reviewedIds = onThisDayScope ? await queuedForRemoval() : useLibrary.getState().reviewedIds;
+    const groupScope = collection.kind === 'similar-group';
+    // Both "On this day" and a duplicate group are shown whole (not a cleanup batch):
+    // every member appears, even ones kept before; only items already waiting for
+    // deletion are left out. A group also keeps its favourites so none go missing.
+    const uncapped = onThisDayScope || groupScope;
+    const reviewedIds = uncapped ? await queuedForRemoval() : useLibrary.getState().reviewedIds;
     const candidates = await candidatesFor(collection, filter);
     if (gen !== startSeq) return; // a newer session started meanwhile
     const eligibleOrder = buildSessionOrder(candidates, {
-      includeFavorites: settings.includeFavorites,
+      includeFavorites: settings.includeFavorites || groupScope,
       reviewedIds,
       shuffle: collection.kind === 'random',
       seed: hashSeed(collectionIdOf(collection) + (filter ?? '')),
     });
     // A session is a batch of up to SESSION_SIZE; the denominator is always real.
-    // "On this day" is never cut: it shows every memory from the date.
-    const order = onThisDayScope ? eligibleOrder : eligibleOrder.slice(0, SESSION_SIZE);
+    // "On this day" and a duplicate group are never cut: every member is shown.
+    const order = uncapped ? eligibleOrder : eligibleOrder.slice(0, SESSION_SIZE);
     const byId = new Map(candidates.map((i) => [i.id, i] as const));
     const itemsById: Record<string, MediaItem> = {};
     for (const id of order) {

@@ -251,6 +251,8 @@
     "setAside_one": "Atlikta {{count}} bilde. Izdzēs to sadaļā «Pārskatīt», kad būsi gatavs.",
     "setAside_other": "Atliktas {{count}} bildes. Izdzēs tās sadaļā «Pārskatīt», kad būsi gatavs.",
     "openReview": "Atvērt «Pārskatīt»",
-    "rescan": "Meklēt vēlreiz"
+    "rescan": "Meklēt vēlreiz",
+    "sortBtn": "Šķirot",
+    "sortHint": "Pārlapo šo grupu pa vienai bildei"
   }
 }

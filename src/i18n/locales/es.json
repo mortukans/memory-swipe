@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Apartar {{count}}",
     "setAsideBtn_other": "Apartar {{count}}",
     "setAside_one": "{{count}} foto apartada. Bórrala desde la pestaña Revisar cuando quieras.",
-    "setAside_other": "{{count}} fotos apartadas. Bórralas desde la pestaña Revisar cuando quieras."
+    "setAside_other": "{{count}} fotos apartadas. Bórralas desde la pestaña Revisar cuando quieras.",
+    "sortBtn": "Ordenar",
+    "sortHint": "Desliza por este grupo foto a foto"
   }
 }

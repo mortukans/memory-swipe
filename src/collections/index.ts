@@ -23,7 +23,9 @@ export type CollectionKind =
   | 'short-videos'
   | 'long-videos'
   /** Same calendar day (month + day) in any PAST year. */
-  | 'on-this-day';
+  | 'on-this-day'
+  /** An explicit list of ids (pipe-joined in `key`) — e.g. one duplicate group. */
+  | 'similar-group';
 
 /** Stable identifier for a collection, e.g. "month:2026-09" or "album:ABC123". */
 export interface CollectionRef {

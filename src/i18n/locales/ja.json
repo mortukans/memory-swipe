@@ -207,6 +207,8 @@
     "duplicates_other": "重複 {{count}}件",
     "similar_other": "似ている写真 {{count}}件",
     "setAsideBtn_other": "{{count}}件を取り分け",
-    "setAside_other": "{{count}}件を取り分けました。準備ができたら「確認」タブから削除してください。"
+    "setAside_other": "{{count}}件を取り分けました。準備ができたら「確認」タブから削除してください。",
+    "sortBtn": "仕分け",
+    "sortHint": "このグループを1枚ずつスワイプします"
   }
 }

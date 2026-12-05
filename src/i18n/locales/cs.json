@@ -273,6 +273,8 @@
     "setAside_one": "Odložena {{count}} fotka. Smaž ji na kartě Kontrola, až budeš připraven.",
     "setAside_few": "Odloženy {{count}} fotky. Smaž je na kartě Kontrola, až budeš připraven.",
     "setAside_many": "Odloženo {{count}} fotek. Smaž je na kartě Kontrola, až budeš připraven.",
-    "setAside_other": "Odloženo {{count}} fotek. Smaž je na kartě Kontrola, až budeš připraven."
+    "setAside_other": "Odloženo {{count}} fotek. Smaž je na kartě Kontrola, až budeš připraven.",
+    "sortBtn": "Třídit",
+    "sortHint": "Projděte tuto skupinu fotku po fotce"
   }
 }

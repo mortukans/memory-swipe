@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Læg {{count}} til side",
     "setAsideBtn_other": "Læg {{count}} til side",
     "setAside_one": "{{count}} billede lagt til side. Slet det i fanen Gennemse, når du er klar.",
-    "setAside_other": "{{count}} billeder lagt til side. Slet dem i fanen Gennemse, når du er klar."
+    "setAside_other": "{{count}} billeder lagt til side. Slet dem i fanen Gennemse, når du er klar.",
+    "sortBtn": "Sortér",
+    "sortHint": "Swip gennem denne gruppe ét foto ad gangen"
   }
 }

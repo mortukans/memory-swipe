@@ -251,6 +251,8 @@
     "setAsideBtn_other": "Pune deoparte {{count}}",
     "setAside_one": "{{count}} poză pusă deoparte. Șterge-o din fila Verifică atunci când ești gata.",
     "setAside_few": "{{count}} poze puse deoparte. Șterge-le din fila Verifică atunci când ești gata.",
-    "setAside_other": "{{count}} de poze puse deoparte. Șterge-le din fila Verifică atunci când ești gata."
+    "setAside_other": "{{count}} de poze puse deoparte. Șterge-le din fila Verifică atunci când ești gata.",
+    "sortBtn": "Sortează",
+    "sortHint": "Glisează prin acest grup fotografie cu fotografie"
   }
 }

@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Lägg {{count}} åt sidan",
     "setAsideBtn_other": "Lägg {{count}} åt sidan",
     "setAside_one": "{{count}} foto lagt åt sidan. Radera det i fliken Granska när du är redo.",
-    "setAside_other": "{{count}} foton lagda åt sidan. Radera dem i fliken Granska när du är redo."
+    "setAside_other": "{{count}} foton lagda åt sidan. Radera dem i fliken Granska när du är redo.",
+    "sortBtn": "Sortera",
+    "sortHint": "Svep genom den här gruppen ett foto i taget"
   }
 }

@@ -229,6 +229,8 @@
     "setAsideBtn_one": "Separar {{count}}",
     "setAsideBtn_other": "Separar {{count}}",
     "setAside_one": "{{count}} foto separada. Apague-a na aba Revisar quando estiver pronto.",
-    "setAside_other": "{{count}} fotos separadas. Apague-as na aba Revisar quando estiver pronto."
+    "setAside_other": "{{count}} fotos separadas. Apague-as na aba Revisar quando estiver pronto.",
+    "sortBtn": "Ordenar",
+    "sortHint": "Deslize por este grupo foto a foto"
   }
 }
