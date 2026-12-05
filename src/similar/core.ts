@@ -111,37 +111,50 @@ export function pickBest(items: readonly MediaItem[]): MediaItem {
   })[0];
 }
 
-/** Join close fingerprints inside each candidate set into groups. */
-export function buildGroups(sets: readonly MediaItem[][], hashes: ReadonlyMap<string, string>): SimilarGroup[] {
-  const out: SimilarGroup[] = [];
-  const used = new Set<string>();
-  for (const set of sets) {
-    const members = set.filter((i) => hashes.has(i.id) && !used.has(i.id));
-    if (members.length < 2) continue;
-    const parent = members.map((_, i) => i);
-    const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    for (let i = 0; i < members.length; i++) {
-      for (let j = i + 1; j < members.length; j++) {
-        if (hamming(hashes.get(members[i].id)!, hashes.get(members[j].id)!) <= SIMILAR_MAX_DISTANCE) parent[find(i)] = find(j);
-      }
-    }
-    const buckets = new Map<number, MediaItem[]>();
-    members.forEach((m, i) => buckets.set(find(i), [...(buckets.get(find(i)) ?? []), m]));
-    for (const g of buckets.values()) {
-      if (g.length < 2) continue;
-      let maxD = 0;
-      for (let i = 0; i < g.length; i++)
-        for (let j = i + 1; j < g.length; j++) maxD = Math.max(maxD, hamming(hashes.get(g[i].id)!, hashes.get(g[j].id)!));
-      const items = g.slice().sort((a, b) => (b.creationTime ?? 0) - (a.creationTime ?? 0));
-      for (const it of items) used.add(it.id);
-      out.push({ id: items.map((i) => i.id).join('|'), kind: maxD <= DUPLICATE_MAX_DISTANCE ? 'duplicate' : 'similar', items, bestId: pickBest(items).id });
-    }
-  }
-  // Duplicates first, then the biggest groups, then newest.
-  return out.sort(
+/** Sort groups for display: duplicates first, then the biggest groups, then newest. */
+export function sortGroups(groups: readonly SimilarGroup[]): SimilarGroup[] {
+  return groups.slice().sort(
     (a, b) =>
       (a.kind === b.kind ? 0 : a.kind === 'duplicate' ? -1 : 1) ||
       b.items.length - a.items.length ||
       (b.items[0].creationTime ?? 0) - (a.items[0].creationTime ?? 0),
   );
+}
+
+/**
+ * Join close fingerprints inside ONE candidate set into groups. `used` is shared
+ * across sets so a photo is never placed in two groups; it is mutated in place.
+ * Returns only the groups found in this set (unsorted).
+ */
+export function groupsForSet(set: readonly MediaItem[], hashes: ReadonlyMap<string, string>, used: Set<string>): SimilarGroup[] {
+  const out: SimilarGroup[] = [];
+  const members = set.filter((i) => hashes.has(i.id) && !used.has(i.id));
+  if (members.length < 2) return out;
+  const parent = members.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < members.length; i++) {
+    for (let j = i + 1; j < members.length; j++) {
+      if (hamming(hashes.get(members[i].id)!, hashes.get(members[j].id)!) <= SIMILAR_MAX_DISTANCE) parent[find(i)] = find(j);
+    }
+  }
+  const buckets = new Map<number, MediaItem[]>();
+  members.forEach((m, i) => buckets.set(find(i), [...(buckets.get(find(i)) ?? []), m]));
+  for (const g of buckets.values()) {
+    if (g.length < 2) continue;
+    let maxD = 0;
+    for (let i = 0; i < g.length; i++)
+      for (let j = i + 1; j < g.length; j++) maxD = Math.max(maxD, hamming(hashes.get(g[i].id)!, hashes.get(g[j].id)!));
+    const items = g.slice().sort((a, b) => (b.creationTime ?? 0) - (a.creationTime ?? 0));
+    for (const it of items) used.add(it.id);
+    out.push({ id: items.map((i) => i.id).join('|'), kind: maxD <= DUPLICATE_MAX_DISTANCE ? 'duplicate' : 'similar', items, bestId: pickBest(items).id });
+  }
+  return out;
+}
+
+/** Join close fingerprints inside each candidate set into groups. */
+export function buildGroups(sets: readonly MediaItem[][], hashes: ReadonlyMap<string, string>): SimilarGroup[] {
+  const out: SimilarGroup[] = [];
+  const used = new Set<string>();
+  for (const set of sets) out.push(...groupsForSet(set, hashes, used));
+  return sortGroups(out);
 }

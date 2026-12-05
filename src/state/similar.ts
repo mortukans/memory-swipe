@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { MediaItem } from '../media/types';
-import { buildGroups, candidateSets, type SimilarGroup } from '../similar/core';
+import { candidateSets, groupsForSet, sortGroups, type SimilarGroup } from '../similar/core';
 import { fingerprint } from '../similar/fingerprint';
 import { ensureStorageReady, storage } from './instances';
 import { useLibrary } from './library';
@@ -15,6 +15,7 @@ interface SimilarState {
   status: 'idle' | 'scanning' | 'done';
   done: number;
   total: number;
+  /** Groups found so far — populated progressively while `status` is 'scanning'. */
   groups: SimilarGroup[];
   scan: () => Promise<void>;
   /** Keep `keepIds`, set the rest of the group aside for deletion, and drop the group from the list. */
@@ -24,7 +25,7 @@ interface SimilarState {
 }
 
 let scanSeq = 0;
-const CONCURRENCY = 3;
+const CONCURRENCY = 4;
 
 export const useSimilar = create<SimilarState>((set, get) => ({
   status: 'idle',
@@ -35,7 +36,9 @@ export const useSimilar = create<SimilarState>((set, get) => ({
   scan: async () => {
     if (get().status === 'scanning') return;
     const seq = ++scanSeq;
-    set({ status: 'scanning', done: 0, total: 0 });
+    // Fresh results each run, but keep the screen's list in place until the first
+    // group of the new scan arrives so it doesn't flash empty.
+    set({ status: 'scanning', done: 0, total: 0, groups: [] });
     await useLibrary.getState().ensureLoaded();
     await ensureStorageReady();
     const reviews = await storage.getReviews();
@@ -47,39 +50,60 @@ export const useSimilar = create<SimilarState>((set, get) => ({
 
     const cache = await storage.getFingerprints();
     const hashes = new Map<string, string>();
-    const todo: MediaItem[] = [];
+    // Every id we've already tried this scan (cached hit or fingerprint attempt),
+    // so an id shared by two sets is counted and worked exactly once.
+    const attempted = new Set<string>();
     for (const it of need.values()) {
       const c = cache.get(it.id);
-      if (c && c.mod === (it.modificationTime ?? null)) hashes.set(it.id, c.hash);
-      else todo.push(it);
+      if (c && c.mod === (it.modificationTime ?? null)) {
+        hashes.set(it.id, c.hash);
+        attempted.add(it.id);
+      }
     }
-    set({ total: need.size, done: hashes.size });
+    set({ total: need.size, done: attempted.size });
 
-    let next = 0;
     let fresh: { id: string; hash: string; mod: number | null }[] = [];
     const flush = async () => {
       const rows = fresh;
       fresh = [];
-      await storage.putFingerprints(rows).catch(() => undefined);
+      if (rows.length) await storage.putFingerprints(rows).catch(() => undefined);
     };
-    const worker = async () => {
-      while (next < todo.length && seq === scanSeq) {
-        const it = todo[next++];
-        try {
-          const h = await fingerprint(it);
-          hashes.set(it.id, h);
-          fresh.push({ id: it.id, hash: h, mod: it.modificationTime ?? null });
-          if (fresh.length >= 50) await flush();
-        } catch {
-          /* unreadable (e.g. iCloud-only offline): simply not compared */
+
+    // Fingerprint the ids this set still needs, with a small worker pool.
+    const fingerprintSet = async (pending: MediaItem[]) => {
+      let next = 0;
+      const worker = async () => {
+        while (next < pending.length && seq === scanSeq) {
+          const it = pending[next++];
+          try {
+            const h = await fingerprint(it);
+            hashes.set(it.id, h);
+            fresh.push({ id: it.id, hash: h, mod: it.modificationTime ?? null });
+            if (fresh.length >= 50) await flush();
+          } catch {
+            /* unreadable (e.g. iCloud-only offline): simply not compared */
+          }
+          set({ done: get().done + 1 });
         }
-        set({ done: get().done + 1 });
-      }
+      };
+      await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     };
-    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+    // Process candidate sets one at a time, publishing each set's groups as soon
+    // as it's analysed so look-alikes appear on screen while the scan continues.
+    const used = new Set<string>();
+    for (const s of sets) {
+      if (seq !== scanSeq) return;
+      const pending = s.filter((it) => !attempted.has(it.id));
+      for (const it of pending) attempted.add(it.id);
+      if (pending.length) await fingerprintSet(pending);
+      if (seq !== scanSeq) return;
+      const found = groupsForSet(s, hashes, used);
+      if (found.length) set({ groups: sortGroups([...get().groups, ...found]) });
+    }
     await flush();
     if (seq !== scanSeq) return;
-    set({ status: 'done', groups: buildGroups(sets, hashes) });
+    set({ status: 'done' });
   },
 
   resolve: async (groupId, keepIds) => {

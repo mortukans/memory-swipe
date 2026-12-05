@@ -54,7 +54,7 @@ export default function Similar() {
     <Screen>
       <TopBar eyebrow={t('similar.eyebrow')} backLabel={t('action.back')} />
       <FlatList
-        data={scanning ? [] : groups}
+        data={groups}
         keyExtractor={(g) => g.id}
         contentContainerStyle={{ paddingBottom: 40, gap: 14 }}
         showsVerticalScrollIndicator={false}
@@ -69,14 +69,19 @@ export default function Similar() {
               {t('similar.body')}
             </T>
             {banner ? <Callout>{banner}</Callout> : null}
+            {/* Live progress while scanning; results below populate as groups are found. */}
             {scanning ? (
-              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }} accessibilityLiveRegion="polite">
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: groups.length > 0 ? 4 : 32, justifyContent: groups.length > 0 ? 'flex-start' : 'center' }}
+                accessibilityLiveRegion="polite"
+              >
                 <ActivityIndicator />
                 <T variant="meta" tone="secondary">
                   {total > 0 ? t('similar.scanning', { done, total, pct }) : t('similar.preparing')}
                 </T>
               </View>
-            ) : groups.length > 0 ? (
+            ) : null}
+            {groups.length > 0 ? (
               <T variant="eyebrow" tone="secondary" style={{ marginTop: 6 }}>
                 {t('similar.found', { count: groups.length })}
               </T>
