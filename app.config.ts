@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import localeManifest from './locales/manifest.json';
 
 // On-device name + bundle id. The App Store listing name is set in App Store Connect.
 const APP_NAME = 'Memory Swipe';
@@ -19,7 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  locales: { en: './locales/en.json', lv: './locales/lv.json' },
+  locales: localeManifest,
   ios: {
     bundleIdentifier: BUNDLE_ID,
     appleTeamId: 'QTWDCAAT9P',
@@ -27,7 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       CFBundleAllowMixedLocalizations: true,
-      CFBundleLocalizations: ['en', 'lv'],
+      CFBundleLocalizations: Object.keys(localeManifest),
     },
     // App-level privacy manifest: no tracking, nothing collected. The accessed-API
     // reasons cover what the dependencies touch (UserDefaults, file timestamps via
@@ -50,7 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   web: { favicon: './assets/favicon.png', bundler: 'metro' },
   plugins: [
     'expo-router',
-    ['expo-localization', { supportedLocales: ['en', 'lv'] }],
+    ['expo-localization', { supportedLocales: Object.keys(localeManifest) }],
     'expo-sqlite',
     [
       'expo-splash-screen',

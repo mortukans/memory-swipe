@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, ScrollView, View } from 'react-native';
-import type { LanguageSetting, ThemeSetting } from '../src/storage';
+import { LANGUAGES } from '../src/i18n/languages';
+import type { ThemeSetting } from '../src/storage';
 import { storage } from '../src/state/instances';
 import { useLibrary } from '../src/state/library';
 import { useQueue } from '../src/state/queue';
@@ -73,16 +75,17 @@ export default function SettingsScreen() {
           <SettingsRow
             title={t('settings.language')}
             hint={t('settings.languageHint')}
-            layout="stacked"
-            right={chips<LanguageSetting>(
-              settings.language,
-              [
-                { value: 'system', label: t('settings.system') },
-                { value: 'en', label: 'EN', a11y: t('settings.english') },
-                { value: 'lv', label: 'LV', a11y: t('settings.latvian') },
-              ],
-              (language) => void update({ language }),
-            )}
+            onPress={() => router.push('/language')}
+            right={
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+                <T variant="meta" tone="secondary" numberOfLines={1}>
+                  {settings.language === 'system'
+                    ? t('settings.system')
+                    : LANGUAGES.find((l) => l.code === settings.language)?.native ?? settings.language}
+                </T>
+                <Ionicons name="chevron-forward" size={16} color={theme.colors.secondary} />
+              </View>
+            }
           />
           <SettingsRow
             title={t('settings.theme')}

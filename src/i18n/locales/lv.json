@@ -200,7 +200,9 @@
     "reminderTime": "Atgādinājuma laiks",
     "morning": "Rīts · 8:00",
     "noon": "Pusdienlaiks · 12:00",
-    "evening": "Vakars · 19:00"
+    "evening": "Vakars · 19:00",
+    "systemHint": "Seko tavai ierīcei",
+    "searchLanguages": "Meklēt valodas"
   },
   "reminder": {
     "nudgeTitle": "Viena atmiņa dienā",

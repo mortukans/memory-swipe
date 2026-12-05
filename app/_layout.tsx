@@ -101,6 +101,7 @@ export default function RootLayout() {
             <Stack.Screen name="session-end" options={{ animation: 'fade', animationDuration: reduce ? 150 : 450 }} />
             <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
             <Stack.Screen name="similar" />
+            <Stack.Screen name="language" options={{ presentation: 'modal' }} />
           </Stack>
         </Bootstrap>
       </SafeAreaProvider>

@@ -18,7 +18,7 @@ export interface ReviewRow {
   modMarker: number | null;
 }
 
-export type LanguageSetting = 'system' | 'en' | 'lv';
+export type LanguageSetting = string; // 'system' or a language code from src/i18n/languages.ts
 export type ThemeSetting = 'system' | 'light' | 'dark';
 
 export interface Settings {
