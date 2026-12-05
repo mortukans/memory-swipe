@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaItem } from '../media/types';
-import { buildGroups, candidateSets, dHashFromRGBA, hamming, pickBest } from './core';
+import { buildGroups, candidateSets, dHashFromRGBA, groupsForSet, hamming, pickBest, sortGroups } from './core';
 
 const photo = (id: string, t: number, extra: Partial<MediaItem> = {}): MediaItem => ({
   id,
@@ -66,6 +66,35 @@ describe('buildGroups', () => {
       ['b', 'ffff0000ffff00ff'],
     ]);
     expect(buildGroups([[photo('a', 0), photo('b', 1)]], hashes)[0].kind).toBe('similar');
+  });
+});
+
+describe('groupsForSet (incremental)', () => {
+  it('accumulated set-by-set equals buildGroups', () => {
+    const set1 = [photo('a', 0), photo('b', 1000), photo('c', 2000)];
+    const set2 = [photo('d', 100_000), photo('e', 101_000)];
+    const hashes = new Map([
+      ['a', 'ffff0000ffff0000'],
+      ['b', 'ffff0000ffff0001'],
+      ['c', '00000000000000ff'],
+      ['d', 'aaaaaaaaaaaaaaaa'],
+      ['e', 'aaaaaaaaaaaaaaab'],
+    ]);
+    const used = new Set<string>();
+    const incremental = sortGroups([...groupsForSet(set1, hashes, used), ...groupsForSet(set2, hashes, used)]);
+    expect(incremental).toEqual(buildGroups([set1, set2], hashes));
+  });
+
+  it('shares `used` so a photo is never placed in two groups', () => {
+    const hashes = new Map([
+      ['a', 'ffff0000ffff0000'],
+      ['b', 'ffff0000ffff0001'],
+    ]);
+    const used = new Set<string>();
+    const first = groupsForSet([photo('a', 0), photo('b', 1)], hashes, used);
+    expect(first).toHaveLength(1);
+    // 'a' and 'b' are already used, so an overlapping later set yields nothing.
+    expect(groupsForSet([photo('a', 0), photo('b', 1)], hashes, used)).toHaveLength(0);
   });
 });
 
