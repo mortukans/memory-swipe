@@ -27,7 +27,8 @@
     "favorite": "Aggiungi ai Preferiti",
     "unfavorite": "Togli dai Preferiti",
     "delete_one": "Elimina {{count}} elemento",
-    "delete_other": "Elimina {{count}} elementi"
+    "delete_other": "Elimina {{count}} elementi",
+    "delete_many": "Elimina {{count}} elementi"
   },
   "onboarding": {
     "eyebrow": "Ti diamo il benvenuto in Memory Swipe",
@@ -61,7 +62,11 @@
     "stories_one": "{{count}} storia",
     "stories_other": "{{count}} storie",
     "onThisDaySub_one": "{{count}} ricordo di questo giorno negli anni passati",
-    "onThisDaySub_other": "{{count}} ricordi di questo giorno negli anni passati"
+    "onThisDaySub_other": "{{count}} ricordi di questo giorno negli anni passati",
+    "sub_many": "{{count}} ricordi · un momento per te",
+    "moments_many": "{{count}} momenti",
+    "stories_many": "{{count}} storie",
+    "onThisDaySub_many": "{{count}} ricordi di questo giorno negli anni passati"
   },
   "filter": {
     "all": "Tutto",
@@ -83,7 +88,9 @@
     "memories_one": "{{count}} ricordo",
     "memories_other": "{{count}} ricordi",
     "reviewed_one": "{{count}} rivisto",
-    "reviewed_other": "{{count}} rivisti"
+    "reviewed_other": "{{count}} rivisti",
+    "memories_many": "{{count}} ricordi",
+    "reviewed_many": "{{count}} rivisti"
   },
   "session": {
     "label": "Il tuo piccolo reset",
@@ -99,7 +106,11 @@
     "kept_one": "tenute",
     "kept_other": "tenute",
     "reviewCount_one": "Rivedi {{count}} elemento",
-    "reviewCount_other": "Rivedi {{count}} elementi"
+    "reviewCount_other": "Rivedi {{count}} elementi",
+    "revisited_many": "{{count}} momenti rivissuti",
+    "pending_many": "{{count}} elementi in attesa della tua revisione finale.",
+    "kept_many": "tenute",
+    "reviewCount_many": "Rivedi {{count}} elementi"
   },
   "review": {
     "eyebrow": "Fai un po’ di spazio",
@@ -120,7 +131,11 @@
     "deleted_one": "{{count}} elemento eliminato.",
     "deleted_other": "{{count}} elementi eliminati.",
     "unavailable_one": "{{count}} elemento non era più disponibile ed è stato tolto dalla lista.",
-    "unavailable_other": "{{count}} elementi non erano più disponibili e sono stati tolti dalla lista."
+    "unavailable_other": "{{count}} elementi non erano più disponibili e sono stati tolti dalla lista.",
+    "selected_many": "{{count}} selezionati",
+    "partial_many": "{{count}} elementi sono ancora in attesa; il resto è stato eliminato.",
+    "deleted_many": "{{count}} elementi eliminati.",
+    "unavailable_many": "{{count}} elementi non erano più disponibili e sono stati tolti dalla lista."
   },
   "empty": {
     "library": "Ancora nessuna foto qui",
@@ -148,7 +163,8 @@
     "favorited": "Aggiunta ai Preferiti in Foto",
     "unfavorited": "Tolta dai Preferiti",
     "queued_one": "{{count}} elemento in attesa di revisione",
-    "queued_other": "{{count}} elementi in attesa di revisione"
+    "queued_other": "{{count}} elementi in attesa di revisione",
+    "queued_many": "{{count}} elementi in attesa di revisione"
   },
   "settings": {
     "eyebrow": "A modo tuo",
@@ -198,7 +214,8 @@
   "notification": {
     "title": "Questo giorno",
     "body_one": "{{count}} ricordo di questo giorno negli anni passati aspetta uno sguardo.",
-    "body_other": "{{count}} ricordi di questo giorno negli anni passati aspettano uno sguardo."
+    "body_other": "{{count}} ricordi di questo giorno negli anni passati aspettano uno sguardo.",
+    "body_many": "{{count}} ricordi di questo giorno negli anni passati aspettano uno sguardo."
   },
   "favorite": {
     "failed": "Impossibile aggiornare i Preferiti",
@@ -231,6 +248,11 @@
     "setAside_one": "{{count}} foto messa da parte. Eliminala dalla scheda Rivedi quando sei pronto.",
     "setAside_other": "{{count}} foto messe da parte. Eliminale dalla scheda Rivedi quando sei pronto.",
     "sortBtn": "Ordina",
-    "sortHint": "Scorri questo gruppo foto per foto"
+    "sortHint": "Scorri questo gruppo foto per foto",
+    "found_many": "{{count}} gruppi trovati",
+    "duplicates_many": "{{count}} duplicati",
+    "similar_many": "{{count}} foto simili",
+    "setAsideBtn_many": "Metti da parte {{count}}",
+    "setAside_many": "{{count}} foto messe da parte. Eliminale dalla scheda Rivedi quando sei pronto."
   }
 }
