@@ -214,7 +214,10 @@ export const SwipeDeck = forwardRef<
   return (
     <GestureDetector gesture={pan}>
       <Animated.View
-        style={[{ flex: 1 }, cardStyle]}
+        // The card rests at a slight tilt (motion.restRotationDeg), which pushes its
+        // high/low corners past the layout box. A small inset keeps the whole rounded
+        // frame — corners included — inside the bounds so nothing gets clipped.
+        style={[{ flex: 1, margin: 12 }, cardStyle]}
         accessible
         accessibilityRole="image"
         accessibilityLabel={props.accessibilityLabel}
