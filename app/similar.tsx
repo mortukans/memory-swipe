@@ -150,6 +150,20 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
     router.push({ pathname: '/swipe', params: { kind: 'similar-group', key: group.id, title } });
   };
 
+  // Three equal-width actions share one base; colour carries the hierarchy, not size.
+  const actionBtn = {
+    flex: 1,
+    minHeight: theme.targets.cta,
+    borderRadius: theme.radius.button,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+  };
+  const outlineBtn = { backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.line };
+
   return (
     <View style={{ backgroundColor: theme.colors.surface, borderRadius: theme.radius.tile, borderWidth: 1, borderColor: theme.colors.line, padding: 14, gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -213,48 +227,50 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
           );
         })}
       </ScrollView>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <PrimaryButton
-            label={toRemove > 0 ? t('similar.setAsideBtn', { count: toRemove }) : t('similar.keepAllBtn')}
-            variant={toRemove > 0 ? 'ink' : 'lime'}
-            arrow={false}
-            loading={busy}
-            onPress={() => {
-              setBusy(true);
-              void resolve(group.id, [...keep])
-                .then((n) => onResolved(n))
-                .finally(() => setBusy(false));
-            }}
-          />
-        </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Pressable
+          onPress={() => {
+            setBusy(true);
+            void resolve(group.id, [...keep])
+              .then((n) => onResolved(n))
+              .finally(() => setBusy(false));
+          }}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityLabel={toRemove > 0 ? t('similar.setAsideBtn', { count: toRemove }) : t('similar.keepAllBtn')}
+          accessibilityState={{ disabled: busy, busy }}
+          style={({ pressed }) => [
+            actionBtn,
+            { backgroundColor: toRemove > 0 ? theme.colors.text : theme.colors.accent, opacity: busy ? 0.6 : pressed ? 0.92 : 1, transform: [{ scale: pressed && !busy ? 0.98 : 1 }] },
+          ]}
+        >
+          {busy ? (
+            <ActivityIndicator color={toRemove > 0 ? theme.colors.bg : theme.colors.ink} />
+          ) : (
+            <T variant="label" numberOfLines={2} style={{ color: toRemove > 0 ? theme.colors.bg : theme.colors.ink, textAlign: 'center' }}>
+              {toRemove > 0 ? t('similar.setAsideBtn', { count: toRemove }) : t('similar.keepAllBtn')}
+            </T>
+          )}
+        </Pressable>
         <Pressable
           onPress={openSwipe}
           accessibilityRole="button"
           accessibilityLabel={t('similar.sortBtn')}
           accessibilityHint={t('similar.sortHint')}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            minHeight: 56,
-            paddingHorizontal: 14,
-            borderRadius: theme.radius.tile,
-            borderWidth: 1,
-            borderColor: theme.colors.line,
-            backgroundColor: theme.colors.surface,
-          }}
+          style={({ pressed }) => [actionBtn, outlineBtn, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
         >
-          <Ionicons name="swap-horizontal" size={18} color={theme.colors.ink} />
-          <T variant="label">{t('similar.sortBtn')}</T>
+          <Ionicons name="swap-horizontal" size={18} color={theme.colors.text} />
+          <T variant="label" numberOfLines={2} style={{ color: theme.colors.text, textAlign: 'center', flexShrink: 1 }}>
+            {t('similar.sortBtn')}
+          </T>
         </Pressable>
         <Pressable
           onPress={() => dismiss(group.id)}
           accessibilityRole="button"
           accessibilityLabel={t('similar.skip')}
-          style={{ minWidth: 48, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
+          style={({ pressed }) => [actionBtn, outlineBtn, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
         >
-          <T variant="label" tone="secondary">
+          <T variant="label" tone="secondary" numberOfLines={2} style={{ textAlign: 'center' }}>
             {t('similar.skip')}
           </T>
         </Pressable>
