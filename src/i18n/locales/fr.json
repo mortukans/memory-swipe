@@ -27,7 +27,8 @@
     "favorite": "Ajouter aux Favoris",
     "unfavorite": "Retirer des Favoris",
     "delete_one": "Supprimer {{count}} élément",
-    "delete_other": "Supprimer {{count}} éléments"
+    "delete_other": "Supprimer {{count}} éléments",
+    "delete_many": "Supprimer {{count}} éléments"
   },
   "onboarding": {
     "eyebrow": "Bienvenue sur Memory Swipe",
@@ -61,7 +62,11 @@
     "stories_one": "{{count}} histoire",
     "stories_other": "{{count}} histoires",
     "onThisDaySub_one": "{{count}} souvenir de ce jour les années passées",
-    "onThisDaySub_other": "{{count}} souvenirs de ce jour les années passées"
+    "onThisDaySub_other": "{{count}} souvenirs de ce jour les années passées",
+    "sub_many": "{{count}} souvenirs · un moment pour toi",
+    "moments_many": "{{count}} moments",
+    "stories_many": "{{count}} histoires",
+    "onThisDaySub_many": "{{count}} souvenirs de ce jour les années passées"
   },
   "filter": {
     "all": "Tout",
@@ -83,7 +88,9 @@
     "memories_one": "{{count}} souvenir",
     "memories_other": "{{count}} souvenirs",
     "reviewed_one": "{{count}} revu",
-    "reviewed_other": "{{count}} revus"
+    "reviewed_other": "{{count}} revus",
+    "memories_many": "{{count}} souvenirs",
+    "reviewed_many": "{{count}} revus"
   },
   "session": {
     "label": "Ta petite remise à zéro",
@@ -99,7 +106,11 @@
     "kept_one": "gardées",
     "kept_other": "gardées",
     "reviewCount_one": "Revoir {{count}} élément",
-    "reviewCount_other": "Revoir {{count}} éléments"
+    "reviewCount_other": "Revoir {{count}} éléments",
+    "revisited_many": "{{count}} moments revisités",
+    "pending_many": "{{count}} éléments en attente de ta revue finale.",
+    "kept_many": "gardées",
+    "reviewCount_many": "Revoir {{count}} éléments"
   },
   "review": {
     "eyebrow": "Fais un peu de place",
@@ -120,7 +131,11 @@
     "deleted_one": "{{count}} élément supprimé.",
     "deleted_other": "{{count}} éléments supprimés.",
     "unavailable_one": "{{count}} élément n’était plus disponible et a été retiré de la liste.",
-    "unavailable_other": "{{count}} éléments n’étaient plus disponibles et ont été retirés de la liste."
+    "unavailable_other": "{{count}} éléments n’étaient plus disponibles et ont été retirés de la liste.",
+    "selected_many": "{{count}} sélectionnés",
+    "partial_many": "{{count}} éléments attendent encore ; le reste a été supprimé.",
+    "deleted_many": "{{count}} éléments supprimés.",
+    "unavailable_many": "{{count}} éléments n’étaient plus disponibles et ont été retirés de la liste."
   },
   "empty": {
     "library": "Aucune photo ici pour l’instant",
@@ -148,7 +163,8 @@
     "favorited": "Ajoutée aux Favoris dans Photos",
     "unfavorited": "Retirée des Favoris",
     "queued_one": "{{count}} élément en attente de revue",
-    "queued_other": "{{count}} éléments en attente de revue"
+    "queued_other": "{{count}} éléments en attente de revue",
+    "queued_many": "{{count}} éléments en attente de revue"
   },
   "settings": {
     "eyebrow": "À ta façon",
@@ -198,7 +214,8 @@
   "notification": {
     "title": "Ce jour-là",
     "body_one": "{{count}} souvenir de ce jour les années passées t’attend.",
-    "body_other": "{{count}} souvenirs de ce jour les années passées t’attendent."
+    "body_other": "{{count}} souvenirs de ce jour les années passées t’attendent.",
+    "body_many": "{{count}} souvenirs de ce jour les années passées t’attendent."
   },
   "favorite": {
     "failed": "Impossible de mettre à jour les Favoris",
@@ -231,6 +248,11 @@
     "setAside_one": "{{count}} photo mise de côté. Supprime-la depuis l’onglet Revoir quand tu veux.",
     "setAside_other": "{{count}} photos mises de côté. Supprime-les depuis l’onglet Revoir quand tu veux.",
     "sortBtn": "Trier",
-    "sortHint": "Balayez ce groupe photo par photo"
+    "sortHint": "Balayez ce groupe photo par photo",
+    "found_many": "{{count}} groupes trouvés",
+    "duplicates_many": "{{count}} doublons",
+    "similar_many": "{{count}} photos similaires",
+    "setAsideBtn_many": "Mettre {{count}} de côté",
+    "setAside_many": "{{count}} photos mises de côté. Supprime-les depuis l’onglet Revoir quand tu veux."
   }
 }
