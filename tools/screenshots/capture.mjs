@@ -53,8 +53,8 @@ async function shot(name) {
 }
 
 const L = LANG === 'lv'
-  ? { choose: 'Izvēlies piekļuvi bildēm', surprise: 'Pārsteidz mani', keep: 'Paturēt', remove: 'Atlikt', library: 'Bibliotēka', review: /Pārskatīt/, settings: 'Iestatījumi', dark: 'Tumšs', reviewChoices: 'Pārskatīt izvēles', back: 'Atpakaļ' }
-  : { choose: 'Choose photo access', surprise: 'Surprise me', keep: 'Keep', remove: 'Remove', library: 'Library', review: /Review/, settings: 'Settings', dark: 'Dark', reviewChoices: 'Review your choices', back: 'Back' };
+  ? { choose: 'Izvēlies piekļuvi bildēm', surprise: 'Pārsteidz mani', onThisDay: 'Šajā dienā', keep: 'Paturēt', remove: 'Atlikt', skip: 'Izlaist', library: 'Bibliotēka', review: /Pārskatīt/, settings: 'Iestatījumi', dark: 'Tumšs', reviewChoices: 'Pārskatīt izvēles', back: 'Atpakaļ', photo: 'Bilde' }
+  : { choose: 'Choose photo access', surprise: 'Surprise me', onThisDay: 'On this day', keep: 'Keep', remove: 'Remove', skip: 'Skip', library: 'Library', review: /Review/, settings: 'Settings', dark: 'Dark', reviewChoices: 'Review your choices', back: 'Back', photo: 'Photo' };
 
 // 0. Welcome → access → Discover
 await page.goto(BASE, { waitUntil: 'domcontentloaded' });
@@ -74,8 +74,12 @@ if (LANG === 'lv' && (await btn('Surprise me').isVisible().catch(() => false))) 
 }
 await shot('01-discover');
 
-// 1. Swipe: start a session, let the first print load, then hold a drag so the Keep stamp shows.
-await btn(L.surprise).click();
+// 1. Swipe hero: the synthetic pan only arms on the FIRST card of a fresh session mount, and
+//    the mock's "Surprise me" order is seeded to a video first (the web build renders videos
+//    with raw HTML5 controls on a letterboxed card — poor for a store shot). "On this day" is
+//    a fresh, photo-first session, so the pan arms and the card is a clean photo. We capture
+//    the hero there, then start the Surprise session for the remaining slides.
+await page.getByText(L.onThisDay, { exact: true }).first().click();
 await btn(L.keep).waitFor();
 await imagesSettled();
 await sleep(900);
@@ -84,21 +88,34 @@ await sleep(900);
   const box = await card.boundingBox();
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
-  await page.mouse.move(cx, cy);
-  await sleep(120);
-  await page.mouse.down();
-  await sleep(80); // RNGH needs a frame to arm the pan before the first move
-  // ~77pt: stamp ≈ 85% opaque, tilt ≈ 4°, still under the 85pt commit threshold.
-  for (let i = 1; i <= 22; i++) {
-    await page.mouse.move(cx + i * 3.5, cy - i * 0.3, { steps: 2 });
-    await sleep(16);
+  const tx = async () => {
+    const m = await card.evaluate((el) => getComputedStyle(el).transform);
+    const n = m.match(/matrix(3d)?\(([^)]+)\)/);
+    if (!n) return 0;
+    const vals = n[2].split(',').map((s) => parseFloat(s));
+    return Math.abs(n[1] ? vals[12] : vals[4]) || 0; // translateX: m12 for matrix3d, e for matrix
+  };
+  // Hold a drag to ~77pt so the Keep stamp shows (≈85% opaque, tilt ≈4°, under the 85pt
+  // commit threshold). The web pan can miss its first arm, so retry until the card moves.
+  let moved = 0;
+  for (let attempt = 0; attempt < 5 && moved < 30; attempt++) {
+    await page.mouse.move(cx, cy);
+    await sleep(140);
+    await page.mouse.down();
+    await sleep(100); // RNGH needs a frame to arm the pan before the first move
+    for (let i = 1; i <= 22; i++) {
+      await page.mouse.move(cx + i * 3.5, cy - i * 0.3, { steps: 2 });
+      await sleep(16);
+    }
+    await sleep(350);
+    moved = await tx();
+    if (moved < 30) { await page.mouse.up(); await sleep(450); } // snap back and try again
   }
-  await sleep(350);
-  console.log('  drag transform:', await card.evaluate((el) => getComputedStyle(el).transform), 'box', JSON.stringify(box));
+  console.log('  drag translateX:', moved, 'box', JSON.stringify(box));
   const file = path.join(OUT, 'raw-02-swipe.png');
   await page.screenshot({ path: file, fullPage: false });
   console.log('  captured', path.basename(file));
-  // Return the card gently.
+  // Return the card gently, then leave the on-this-day session.
   for (let i = 22; i >= 0; i -= 2) {
     await page.mouse.move(cx + i * 3.5, cy - i * 0.3);
     await sleep(16);
@@ -107,6 +124,14 @@ await sleep(900);
   await sleep(500);
   if (process.env.STOP_AFTER_SWIPE) { await browser.close(); process.exit(0); }
 }
+await btn(L.back).click();
+await btn(L.surprise).waitFor();
+
+// 2. Start the Surprise session for the remaining slides.
+await btn(L.surprise).click();
+await btn(L.keep).waitFor();
+await imagesSettled();
+await sleep(700);
 
 // Decide the session: a few removes so Review has content, the rest kept.
 for (let i = 0; i < 20; i++) {

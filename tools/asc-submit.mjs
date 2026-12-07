@@ -30,8 +30,17 @@ const version = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[platf
   (v) => v.attributes.appStoreState === 'PREPARE_FOR_SUBMISSION',
 );
 if (!version) throw new Error('no version in Prepare for Submission');
-const build = await api('GET', `/v1/appStoreVersions/${version.id}/build`);
-console.log(`version ${version.attributes.versionString} (${version.attributes.appStoreState}) with build ${build.data?.attributes?.version}`);
+let build = (await api('GET', `/v1/appStoreVersions/${version.id}/build`)).data;
+if (!build) {
+  // No build attached yet — attach the newest VALID (processed) build.
+  const builds = (await api('GET', `/v1/builds?filter[app]=${APP}&sort=-version&limit=20`)).data;
+  const valid = builds.find((b) => b.attributes.processingState === 'VALID');
+  if (!valid) throw new Error(`no VALID build to attach (states: ${builds.map((b) => `${b.attributes.version}:${b.attributes.processingState}`).join(', ')})`);
+  await api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: valid.id } });
+  build = valid;
+  console.log(`attached build ${valid.attributes.version}`);
+}
+console.log(`version ${version.attributes.versionString} (${version.attributes.appStoreState}) with build ${build.attributes?.version}`);
 
 let sub = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[state]=READY_FOR_REVIEW&limit=1`)).data[0];
 if (!sub) {

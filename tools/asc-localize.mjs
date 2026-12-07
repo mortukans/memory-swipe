@@ -288,12 +288,15 @@ for (const [loc, m] of Object.entries(L)) {
   let vl = verLocs.find((x) => x.attributes.locale === loc);
   const vAttrs = { description: m.description, keywords: m.keywords, promotionalText: m.promotionalText, whatsNew: m.whatsNew, supportUrl: SUPPORT, marketingUrl: MARKETING };
   if (vl) await api('PATCH', `/v1/appStoreVersionLocalizations/${vl.id}`, { data: { type: 'appStoreVersionLocalizations', id: vl.id, attributes: vAttrs } });
-  else vl = (await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale, ...vAttrs }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } })).data;
-  // app info localization (subtitle, privacy url, name)
-  let il = infoLocs.find((x) => x.attributes.locale === loc);
+  else vl = (await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: loc, ...vAttrs }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } })).data;
+  // app info localization (subtitle, privacy url). Adding a version localization for a
+  // new locale auto-creates the matching appInfoLocalization, so our cached list can be
+  // stale — look it up fresh and PATCH; only POST when it genuinely does not exist yet.
   const iAttrs = { name: 'Memory Swipe: Photo Cleanup', subtitle: m.subtitle, privacyPolicyUrl: PRIVACY };
+  let il = infoLocs.find((x) => x.attributes.locale === loc)
+    ?? (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations?limit=200`)).data.find((x) => x.attributes.locale === loc);
   if (il) await api('PATCH', `/v1/appInfoLocalizations/${il.id}`, { data: { type: 'appInfoLocalizations', id: il.id, attributes: { subtitle: m.subtitle, privacyPolicyUrl: PRIVACY } } });
-  else { il = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...iAttrs }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data; infoLocs.push(il); }
+  else { il = (await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale: loc, ...iAttrs }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } })).data; infoLocs.push(il); }
   console.log('localized', loc);
 }
 console.log('done:', Object.keys(L).length, 'locales on version', vs);
