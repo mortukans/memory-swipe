@@ -60,15 +60,18 @@ console.log(`\n${plan.length} languages checked, live version ${live.attributes.
 
 if (!publish) console.log('PREVIEW ONLY: nothing was changed. Add --publish to write it.');
 else {
+  if (mode === 'description' && target === live.attributes.versionString) throw new Error(`${target} is already live; name the next version`);
   let targetLocs = liveLocs;
   if (mode === 'description') {
     let v = versions.find((x) => x.attributes.versionString === target);
     if (!v) v = (await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: target, releaseType: 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
     targetLocs = await locsOf(v.id); // Apple copies the languages and screenshots of the previous version
   }
+  // Every language must be there before the first one is written.
+  const missing = plan.filter((p) => !targetLocs.some((x) => x.attributes.locale === p.locale)).map((p) => p.locale);
+  if (missing.length) throw new Error(`missing on the target version: ${missing.join(', ')}`);
   for (const p of plan) {
     const l = targetLocs.find((x) => x.attributes.locale === p.locale);
-    if (!l) throw new Error(`${p.locale} is missing on the target version`);
     await api('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: p.attributes } });
     console.log('written', p.locale);
   }
