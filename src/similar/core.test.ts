@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaItem } from '../media/types';
-import { buildGroups, candidateSets, dHashFromRGBA, groupsForSet, hamming, pickBest, sortGroups } from './core';
+import { buildGroups, candidateSets, defaultKeepIds, dHashFromRGBA, groupsForSet, hamming, pickBest, pruneGroups, sortGroups } from './core';
 
 const photo = (id: string, t: number, extra: Partial<MediaItem> = {}): MediaItem => ({
   id,
@@ -102,5 +102,22 @@ describe('pickBest', () => {
   it('prefers a favourite, then resolution', () => {
     expect(pickBest([photo('a', 0, { width: 4000 }), photo('b', 0, { isFavorite: true })]).id).toBe('b');
     expect(pickBest([photo('a', 0, { width: 4000 }), photo('b', 0)]).id).toBe('a');
+  });
+});
+
+describe('what a group keeps by default', () => {
+  const p = (id: string, isFavorite = false): MediaItem => ({ id, kind: 'photo', creationTime: 1, modificationTime: 1, durationSec: null, width: 10, height: 10, isFavorite });
+  const g = { id: 'a|b|c', kind: 'similar' as const, items: [p('a', true), p('b', true), p('c')], bestId: 'a' };
+  it('protects every favourite, not just the best shot', () => {
+    expect(defaultKeepIds(g, false)).toEqual(['a', 'b']);
+  });
+  it('respects the "Include favourites" opt-in', () => {
+    expect(defaultKeepIds(g, true)).toEqual(['a']);
+  });
+  it('pruning leaves an unchanged group untouched and picks up a new favourite', () => {
+    const cur = new Map(g.items.map((i) => [i.id, i]));
+    expect(pruneGroups([g], cur)[0]).toBe(g);
+    cur.set('c', p('c', true));
+    expect(defaultKeepIds(pruneGroups([g], cur)[0], false)).toEqual(['a', 'b', 'c']);
   });
 });

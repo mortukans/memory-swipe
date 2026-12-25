@@ -4,7 +4,8 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, ActivityIndicator, FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import type { SimilarGroup } from '../src/similar/core';
+import { defaultKeepIds, type SimilarGroup } from '../src/similar/core';
+import { useLibrary } from '../src/state/library';
 import { useQueue } from '../src/state/queue';
 import { useSettings } from '../src/state/settings';
 import { useSimilar } from '../src/state/similar';
@@ -38,14 +39,21 @@ export default function Similar() {
   const total = useSimilar((s) => s.total);
   const groups = useSimilar((s) => s.groups);
   const scan = useSimilar((s) => s.scan);
+  const prune = useSimilar((s) => s.prune);
+  const libraryItems = useLibrary((s) => s.items);
   const loadQueue = useQueue((s) => s.load);
   const [banner, setBanner] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       if (useSimilar.getState().status === 'idle') void scan();
-    }, [scan]),
+      else void prune();
+    }, [scan, prune]),
   );
+  // Photos deleted elsewhere while this list is open (or set aside in the meantime) leave it.
+  useEffect(() => {
+    void prune();
+  }, [libraryItems, prune]);
 
   const scanning = status === 'scanning';
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -94,6 +102,7 @@ export default function Similar() {
           <GroupCard
             group={item}
             onResolved={(n) => {
+              if (n === null) return;
               const msg = t('similar.setAside', { count: n });
               setBanner(msg);
               announce(msg);
@@ -114,7 +123,7 @@ export default function Similar() {
   );
 }
 
-function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (setAside: number) => void }) {
+function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (setAside: number | null) => void }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { width } = useWindowDimensions();
@@ -122,9 +131,11 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
   const resolve = useSimilar((s) => s.resolve);
   const dismiss = useSimilar((s) => s.dismiss);
   const thumbs = useThumbs(group.items, group.items.length);
-  const [keep, setKeep] = useState<Set<string>>(() => new Set([group.bestId]));
+  const includeFavorites = useSettings((s) => s.settings.includeFavorites);
+  const defaultKeep = defaultKeepIds(group, includeFavorites).join('|');
+  const [keep, setKeep] = useState<Set<string>>(() => new Set(defaultKeep.split('|')));
   const [busy, setBusy] = useState(false);
-  useEffect(() => setKeep(new Set([group.bestId])), [group.bestId]);
+  useEffect(() => setKeep(new Set(defaultKeep.split('|'))), [defaultKeep]);
 
   const size = Math.min(132, Math.floor((width - 40 - 24) / 2.4));
   const toRemove = group.items.length - keep.size;

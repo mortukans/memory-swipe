@@ -151,6 +151,30 @@ export function groupsForSet(set: readonly MediaItem[], hashes: ReadonlyMap<stri
   return out;
 }
 
+/**
+ * What stays by default: the suggested best shot plus every Favorite, because favourites
+ * are protected unless the user opted in to including them.
+ */
+export function defaultKeepIds(group: SimilarGroup, includeFavorites: boolean): string[] {
+  return group.items.filter((i) => i.id === group.bestId || (i.isFavorite && !includeFavorites)).map((i) => i.id);
+}
+
+/**
+ * Bring groups up to date with the library without rescanning: `current` holds the photos
+ * that still exist and are not set aside. Groups left with one photo disappear, so the
+ * list can never suggest removing the only copy left. Untouched groups keep identity.
+ */
+export function pruneGroups(groups: readonly SimilarGroup[], current: ReadonlyMap<string, MediaItem>): SimilarGroup[] {
+  const out: SimilarGroup[] = [];
+  for (const g of groups) {
+    const items = g.items.map((i) => current.get(i.id)).filter((i): i is MediaItem => !!i);
+    if (items.length < 2) continue;
+    const same = items.length === g.items.length && items.every((it, n) => it.isFavorite === g.items[n].isFavorite);
+    out.push(same ? g : { ...g, id: items.map((i) => i.id).join('|'), items, bestId: pickBest(items).id });
+  }
+  return out;
+}
+
 /** Join close fingerprints inside each candidate set into groups. */
 export function buildGroups(sets: readonly MediaItem[][], hashes: ReadonlyMap<string, string>): SimilarGroup[] {
   const out: SimilarGroup[] = [];

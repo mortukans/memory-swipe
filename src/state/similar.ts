@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import type { MediaItem } from '../media/types';
-import { candidateSets, groupsForSet, sortGroups, type SimilarGroup } from '../similar/core';
+import { candidateSets, groupsForSet, pruneGroups, sortGroups, type SimilarGroup } from '../similar/core';
 import { fingerprint } from '../similar/fingerprint';
-import { ensureStorageReady, storage } from './instances';
+import { ensureStorageReady, media, storage } from './instances';
 import { useLibrary } from './library';
 
 /**
@@ -18,8 +18,14 @@ interface SimilarState {
   /** Groups found so far — populated progressively while `status` is 'scanning'. */
   groups: SimilarGroup[];
   scan: () => Promise<void>;
-  /** Keep `keepIds`, set the rest of the group aside for deletion, and drop the group from the list. */
-  resolve: (groupId: string, keepIds: string[]) => Promise<number>;
+  /**
+   * Keep `keepIds`, set the rest of the group aside for deletion, and drop the group from the list.
+   * Returns how many were set aside, or null when none of the photos to keep exists any more:
+   * then nothing is set aside and the outdated group is corrected instead.
+   */
+  resolve: (groupId: string, keepIds: string[]) => Promise<number | null>;
+  /** Drop photos that were deleted or set aside since the scan. Cheap; no rescan. */
+  prune: () => Promise<void>;
   /** Hide a group for this scan (keep everything, decide nothing). */
   dismiss: (groupId: string) => void;
 }
@@ -121,6 +127,12 @@ export const useSimilar = create<SimilarState>((set, get) => ({
     const g = get().groups.find((x) => x.id === groupId);
     if (!g) return 0;
     const keep = new Set(keepIds);
+    const alive = await media.existing(g.items.map((i) => i.id));
+    if (!keepIds.some((id) => alive.has(id))) {
+      const current = new Map(g.items.filter((i) => alive.has(i.id)).map((i) => [i.id, i] as const));
+      set({ groups: get().groups.flatMap((x) => (x.id === groupId ? pruneGroups([x], current) : [x])) });
+      return null;
+    }
     const now = Date.now();
     const rows = g.items.map((it) => ({
       id: it.id,
@@ -132,6 +144,17 @@ export const useSimilar = create<SimilarState>((set, get) => ({
     useLibrary.getState().addReviewed(rows.map((r) => r.id));
     set({ groups: get().groups.filter((x) => x.id !== groupId) });
     return rows.filter((r) => r.decision === 'remove').length;
+  },
+
+  prune: async () => {
+    if (get().groups.length === 0) return;
+    try {
+      const aside = new Set((await storage.getReviews()).filter((r) => r.decision === 'remove').map((r) => r.id));
+      const current = new Map(useLibrary.getState().items.filter((i) => !aside.has(i.id)).map((i) => [i.id, i] as const));
+      set({ groups: pruneGroups(get().groups, current) });
+    } catch {
+      /* keep the list; resolve() checks the library again before setting anything aside */
+    }
   },
 
   dismiss: (groupId) => set({ groups: get().groups.filter((x) => x.id !== groupId) }),
