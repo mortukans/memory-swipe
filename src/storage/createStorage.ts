@@ -73,6 +73,19 @@ export function createStorage(): Storage {
     return dbPromise;
   }
 
+  /**
+   * Decision reads and all writes run strictly one after another. expo-sqlite's
+   * withTransactionAsync does not isolate: a swipe, undo or restore landing inside the
+   * duplicates scan's fingerprint transaction made one of them fail and the ROLLBACK
+   * could silently bring an undone photo back into the deletion queue.
+   */
+  let tail: Promise<unknown> = Promise.resolve();
+  function inOrder<T>(fn: () => Promise<T>): Promise<T> {
+    const next = tail.then(fn);
+    tail = next.catch(() => undefined);
+    return next;
+  }
+
   return {
     async init() {
       await db();
@@ -80,7 +93,7 @@ export function createStorage(): Storage {
 
     async getReviews() {
       const d = await db();
-      const rows = await d.getAllAsync<ReviewDbRow>('SELECT * FROM asset_review');
+      const rows = await inOrder(() => d.getAllAsync<ReviewDbRow>('SELECT * FROM asset_review'));
       return rows.map((r) => ({
         id: r.id,
         decision: r.decision as StoredDecision,
@@ -90,7 +103,7 @@ export function createStorage(): Storage {
     },
     async getReviewedIds() {
       const d = await db();
-      const rows = await d.getAllAsync<{ id: string }>('SELECT id FROM asset_review');
+      const rows = await inOrder(() => d.getAllAsync<{ id: string }>('SELECT id FROM asset_review'));
       return new Set(rows.map((r) => r.id));
     },
     async putReview(row) {
@@ -99,27 +112,29 @@ export function createStorage(): Storage {
     async putReviews(rows) {
       if (rows.length === 0) return;
       const d = await db();
-      await d.withTransactionAsync(async () => {
-        for (const r of rows) {
-          await d.runAsync(
-            'INSERT OR REPLACE INTO asset_review (id, decision, decided_at, mod_marker) VALUES (?, ?, ?, ?)',
-            r.id,
-            r.decision,
-            r.decidedAt,
-            r.modMarker,
-          );
-        }
-      });
+      await inOrder(() =>
+        d.withTransactionAsync(async () => {
+          for (const r of rows) {
+            await d.runAsync(
+              'INSERT OR REPLACE INTO asset_review (id, decision, decided_at, mod_marker) VALUES (?, ?, ?, ?)',
+              r.id,
+              r.decision,
+              r.decidedAt,
+              r.modMarker,
+            );
+          }
+        }),
+      );
     },
     async deleteReviews(ids) {
       if (ids.length === 0) return;
       const d = await db();
       const placeholders = ids.map(() => '?').join(',');
-      await d.runAsync(`DELETE FROM asset_review WHERE id IN (${placeholders})`, ...ids);
+      await inOrder(() => d.runAsync(`DELETE FROM asset_review WHERE id IN (${placeholders})`, ...ids));
     },
     async clearReviews() {
       const d = await db();
-      await d.runAsync('DELETE FROM asset_review');
+      await inOrder(() => d.runAsync('DELETE FROM asset_review'));
     },
 
     async getFingerprints() {
@@ -130,11 +145,13 @@ export function createStorage(): Storage {
     async putFingerprints(rows) {
       if (rows.length === 0) return;
       const d = await db();
-      await d.withTransactionAsync(async () => {
-        for (const r of rows) {
-          await d.runAsync('INSERT OR REPLACE INTO fingerprint (id, hash, mod) VALUES (?, ?, ?)', r.id, r.hash, r.mod);
-        }
-      });
+      await inOrder(() =>
+        d.withTransactionAsync(async () => {
+          for (const r of rows) {
+            await d.runAsync('INSERT OR REPLACE INTO fingerprint (id, hash, mod) VALUES (?, ?, ?)', r.id, r.hash, r.mod);
+          }
+        }),
+      );
     },
 
     async getSettings() {
@@ -151,9 +168,8 @@ export function createStorage(): Storage {
       const d = await db();
       const current = await this.getSettings();
       const next: Settings = { ...current, ...patch };
-      await d.runAsync(
-        "INSERT OR REPLACE INTO settings (key, value) VALUES ('app', ?)",
-        JSON.stringify(next),
+      await inOrder(() =>
+        d.runAsync("INSERT OR REPLACE INTO settings (key, value) VALUES ('app', ?)", JSON.stringify(next)),
       );
     },
 
@@ -175,15 +191,17 @@ export function createStorage(): Storage {
     },
     async saveSession(row) {
       const d = await db();
-      await d.runAsync(
-        `INSERT OR REPLACE INTO session (collection_id, id, seed, cursor, status, created_at)
+      await inOrder(() =>
+        d.runAsync(
+          `INSERT OR REPLACE INTO session (collection_id, id, seed, cursor, status, created_at)
          VALUES (?, ?, ?, ?, ?, ?)`,
-        row.collectionId,
-        row.id,
-        row.seed,
-        row.cursor,
-        row.status,
-        row.createdAt,
+          row.collectionId,
+          row.id,
+          row.seed,
+          row.cursor,
+          row.status,
+          row.createdAt,
+        ),
       );
     },
   };
