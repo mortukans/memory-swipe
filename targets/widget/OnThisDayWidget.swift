@@ -89,21 +89,30 @@ private func onThisDayAssets(for day: Date) -> [PHAsset] {
   return out
 }
 
+/// The photo, cropped to the widget's shape at the widget's size. WidgetKit refuses an entry whose
+/// picture has too many pixels and keeps showing the grey placeholder instead; Photos fills the
+/// short side only, so a panorama (or a loosely sized rendition) could come back far too large.
 private func loadImage(_ asset: PHAsset, fitting size: CGSize) -> UIImage? {
   let options = PHImageRequestOptions()
   options.isSynchronous = true
   options.deliveryMode = .highQualityFormat
   options.resizeMode = .fast
   options.isNetworkAccessAllowed = false // widgets must not download from iCloud
-  // Widgets have a strict memory/archive budget: cap the rendition size.
-  let scale: CGFloat = 2
-  let longest = min(max(size.width, size.height) * scale, 900)
-  let target = CGSize(width: longest, height: longest)
+  let scale = min(2, 900 / max(size.width, size.height, 1))
+  let target = CGSize(width: max(1, (size.width * scale).rounded()), height: max(1, (size.height * scale).rounded()))
   var result: UIImage?
   PHImageManager.default().requestImage(for: asset, targetSize: target, contentMode: .aspectFill, options: options) { image, _ in
     result = image
   }
-  return result
+  guard let image = result, image.size.width > 0, image.size.height > 0 else { return nil }
+  let format = UIGraphicsImageRendererFormat()
+  format.scale = 1
+  format.opaque = true
+  return UIGraphicsImageRenderer(size: target, format: format).image { _ in
+    let fill = max(target.width / image.size.width, target.height / image.size.height)
+    let drawn = CGSize(width: image.size.width * fill, height: image.size.height * fill)
+    image.draw(in: CGRect(x: (target.width - drawn.width) / 2, y: (target.height - drawn.height) / 2, width: drawn.width, height: drawn.height))
+  }
 }
 
 private func makeEntry(at date: Date, size: CGSize) -> MemoryEntry {
