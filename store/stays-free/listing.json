@@ -1,0 +1,67 @@
+{
+  "en-US": {
+    "firstLine": "Free. No ads. No account needed.",
+    "promotionalText": "Free, with no ads! Swipe your camera roll, keep what matters and free up storage. Private, on your iPhone.",
+    "whatsNew": "Safer clean-up: undo and restore always win, and favourites stay protected in duplicate groups. The \"On this day\" widget counts years correctly."
+  },
+  "de-DE": {
+    "firstLine": "Kostenlos. Keine Werbung. Kein Konto.",
+    "promotionalText": "Kostenlos und ohne Werbung! Wische durch deine Kamerarolle, behalte das Wichtige und schaff Speicher frei. Privat, auf deinem iPhone.",
+    "whatsNew": "Sichereres Aufräumen: Rückgängig und Wiederherstellen gelten immer, und Favoriten bleiben in Duplikatgruppen geschützt. Das Widget „An diesem Tag“ zählt die Jahre richtig."
+  },
+  "fr-FR": {
+    "firstLine": "Gratuit. Sans pub. Sans compte.",
+    "promotionalText": "Gratuit et sans pub ! Balaie ta pellicule, garde l’essentiel et libère du stockage. Privé, sur ton iPhone.",
+    "whatsNew": "Un tri plus sûr : l’annulation et la restauration sont toujours respectées, et les favoris restent protégés dans les groupes de doublons. Le widget « Ce jour-là » compte correctement les années."
+  },
+  "es-ES": {
+    "firstLine": "Gratis. Sin anuncios. Sin cuenta.",
+    "promotionalText": "¡Gratis y sin anuncios! Desliza por tu carrete, guarda lo que importa y libera almacenamiento. Privado, en tu iPhone.",
+    "whatsNew": "Limpieza más segura: deshacer y restaurar siempre se respetan, y los favoritos quedan protegidos en los grupos de duplicados. El widget «Un día como hoy» cuenta bien los años."
+  },
+  "pt-BR": {
+    "firstLine": "Grátis. Sem anúncios. Sem conta.",
+    "promotionalText": "Grátis e sem anúncios! Deslize pelo seu rolo, guarde o que importa e libere espaço. Privado, no seu iPhone.",
+    "whatsNew": "Limpeza mais segura: desfazer e restaurar sempre valem, e os favoritos ficam protegidos nos grupos de duplicatas. O widget \"Neste dia\" conta os anos corretamente."
+  },
+  "it": {
+    "firstLine": "Gratis. Niente pubblicità. Nessun account.",
+    "promotionalText": "Gratis e senza pubblicità! Scorri il rullino, tieni ciò che conta e libera spazio. Privato, sul tuo iPhone.",
+    "whatsNew": "Pulizia più sicura: annulla e ripristina valgono sempre, e i preferiti restano protetti nei gruppi di duplicati. Il widget \"Questo giorno\" conta gli anni correttamente."
+  },
+  "ru": {
+    "firstLine": "Бесплатно. Без рекламы. Без аккаунта.",
+    "promotionalText": "Бесплатно и без рекламы! Листай плёнку, оставляй важное и освобождай место. Приватно, на твоём iPhone.",
+    "whatsNew": "Уборка стала безопаснее: отмена и восстановление всегда учитываются, а избранное защищено в группах дубликатов. Виджет «В этот день» правильно считает годы."
+  },
+  "nl-NL": {
+    "firstLine": "Gratis. Geen advertenties. Geen account.",
+    "promotionalText": "Gratis en zonder advertenties! Veeg door je filmrol, houd wat telt en maak opslag vrij. Privé, op je iPhone.",
+    "whatsNew": "Veiliger opruimen: ongedaan maken en herstellen gelden altijd, en favorieten blijven beschermd in groepen met duplicaten. De widget \"Op deze dag\" telt de jaren goed."
+  },
+  "tr": {
+    "firstLine": "Ücretsiz. Reklam yok. Hesap yok.",
+    "promotionalText": "Ücretsiz ve reklamsız! Kamera rulonu kaydır, önemli olanı tut ve yer aç. Gizli, iPhone’unda.",
+    "whatsNew": "Daha güvenli temizlik: geri alma ve geri yükleme her zaman geçerli, favoriler yinelenen gruplarında korunuyor. \"Bugün\" araç takımı yılları doğru sayıyor."
+  },
+  "ja": {
+    "firstLine": "無料。広告なし。アカウント不要。",
+    "promotionalText": "無料、広告なし！カメラロールをスワイプして、大切なものを残し、ストレージを空けましょう。あなたのiPhoneで、プライベートに。",
+    "whatsNew": "整理がより安全に：取り消しと復元が必ず反映され、重複グループでもお気に入りが保護されます。「思い出の日」ウィジェットの年数表示を修正しました。"
+  },
+  "ko": {
+    "firstLine": "무료. 광고 없음. 계정 없음.",
+    "promotionalText": "무료, 광고 없음! 카메라 롤을 넘기며 소중한 것은 남기고 저장공간을 확보하세요. 당신의 iPhone에서, 비공개로.",
+    "whatsNew": "더 안전한 정리: 실행 취소와 복원이 항상 반영되고, 중복 그룹에서도 즐겨찾기가 보호돼요. \"오늘 같은 날\" 위젯의 연수 계산을 바로잡았어요."
+  },
+  "zh-Hans": {
+    "firstLine": "免费。无广告。无需账户。",
+    "promotionalText": "免费，无广告！滑动相机胶卷，留下重要的，腾出存储空间。在你的 iPhone 上，私密无忧。",
+    "whatsNew": "清理更安全：撤销与恢复始终有效，重复照片组中的收藏也受到保护。“那年今日”小组件的年数显示已修正。"
+  },
+  "zh-Hant": {
+    "firstLine": "免費。無廣告。無需帳號。",
+    "promotionalText": "免費，無廣告！滑動相機膠卷，留下重要的，騰出儲存空間。在你的 iPhone 上，私密無憂。",
+    "whatsNew": "清理更安全：還原與復原始終有效，重複照片群組中的收藏也受到保護。「那年今日」小工具的年數顯示已修正。"
+  }
+}
