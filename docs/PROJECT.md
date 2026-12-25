@@ -135,11 +135,12 @@ freed" is only ever shown as an estimate until actually reclaimed.
 | 1.1.0 | **live** | On This Day + daily reminder; Favourites button. |
 | 1.1.1 | **live** | Listing refresh (free-until-2027 promo, subtitle). |
 | 1.2.0 | TestFlight | Duplicates & similar, rating prompt, On This Day widget. |
-| **1.3.0** | TestFlight (build 20), **App Store next** | 37 languages; incremental/background duplicate scan; swipe-to-sort a group; balanced group actions; pre-release quality pass. |
+| 1.3.0 | **live** (build 21) | 37 languages; incremental/background duplicate scan; swipe-to-sort a group; balanced group actions; pre-release quality pass. |
+| 1.3.1 | TestFlight | Deletion-safety fixes (undo/restore always win, favourites and last copy protected in groups), widget year count, day change. |
 
 ## 8. Testing & quality
 
-- `npx tsc --noEmit` (strict) and `npx vitest run` (40 tests on pure logic) gate every change.
+- `npx tsc --noEmit` (strict) and `npx vitest run` (pure logic, plus `deletionSafety.test.ts` for every path that queues or deletes) gate every change.
 - Multi-agent reviews at major milestones (logic/safety, design/a11y, iOS/App Store readiness, localization).
 - Privacy manifest declares no tracking, nothing collected (see `app.config.ts`).
 - Deferred tech debt: **Xcode 27 / iOS 27 SDK** migration required before **April 2027** (ITMS-90725).
