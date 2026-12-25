@@ -1,3 +1,4 @@
+import { createDecisionClock } from './decisionClock';
 import { DEFAULT_SETTINGS, type ReviewRow, type SessionRow, type Settings, type Storage } from './types';
 
 /**
@@ -16,6 +17,8 @@ export function createMemoryStorage(seed?: {
   const sessions = new Map<string, SessionRow>();
   const fingerprints = new Map<string, { hash: string; mod: number | null }>();
 
+  const clock = createDecisionClock();
+
   return {
     async init() {},
 
@@ -26,17 +29,23 @@ export function createMemoryStorage(seed?: {
       return new Set(reviews.keys());
     },
     async putReview(row) {
+      clock.note([row.id]);
       reviews.set(row.id, row);
     },
     async putReviews(rows) {
+      clock.note(rows.map((r) => r.id));
       for (const r of rows) reviews.set(r.id, r);
     },
     async deleteReviews(ids) {
+      clock.note(ids);
       for (const id of ids) reviews.delete(id);
     },
     async clearReviews() {
+      clock.noteAll();
       reviews.clear();
     },
+    decisionMark: clock.mark,
+    decisionsChangedSince: clock.changedSince,
 
     async getFingerprints() {
       return new Map(fingerprints);

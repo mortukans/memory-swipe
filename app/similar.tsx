@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, ActivityIndicator, FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { defaultKeepIds, type SimilarGroup } from '../src/similar/core';
+import { keepIdsFor, type SimilarGroup } from '../src/similar/core';
 import { useLibrary } from '../src/state/library';
 import { useQueue } from '../src/state/queue';
 import { useSettings } from '../src/state/settings';
@@ -132,23 +132,19 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
   const dismiss = useSimilar((s) => s.dismiss);
   const thumbs = useThumbs(group.items, group.items.length);
   const includeFavorites = useSettings((s) => s.settings.includeFavorites);
-  const defaultKeep = defaultKeepIds(group, includeFavorites).join('|');
-  const [keep, setKeep] = useState<Set<string>>(() => new Set(defaultKeep.split('|')));
+  const choices = useSimilar((s) => s.choices);
+  const choose = useSimilar((s) => s.choose);
+  const keep = new Set(keepIdsFor(group, includeFavorites, choices));
   const [busy, setBusy] = useState(false);
-  useEffect(() => setKeep(new Set(defaultKeep.split('|'))), [defaultKeep]);
 
   const size = Math.min(132, Math.floor((width - 40 - 24) / 2.4));
   const toRemove = group.items.length - keep.size;
 
   const toggle = (id: string) => {
+    if (busy) return;
     haptic('select', hapticsOn);
-    setKeep((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        if (next.size > 1) next.delete(id); // always keep at least one
-      } else next.add(id);
-      return next;
-    });
+    if (!keep.has(id)) choose(id, true);
+    else if (keep.size > 1) choose(id, false); // always keep at least one
   };
 
   // Swipe this group one photo at a time in the familiar deck. Decisions persist to
@@ -265,6 +261,7 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
         </Pressable>
         <Pressable
           onPress={openSwipe}
+          disabled={busy}
           accessibilityRole="button"
           accessibilityLabel={t('similar.sortBtn')}
           accessibilityHint={t('similar.sortHint')}
@@ -277,6 +274,7 @@ function GroupCard({ group, onResolved }: { group: SimilarGroup; onResolved: (se
         </Pressable>
         <Pressable
           onPress={() => dismiss(group.id)}
+          disabled={busy}
           accessibilityRole="button"
           accessibilityLabel={t('similar.skip')}
           style={({ pressed }) => [actionBtn, outlineBtn, { opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}

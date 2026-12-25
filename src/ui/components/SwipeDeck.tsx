@@ -45,9 +45,10 @@ export const SwipeDeck = forwardRef<
     canUndo: boolean;
     /** False when the screen is covered/unfocused: pauses video. */
     active: boolean;
-    onKeep: () => void | Promise<void>;
-    onRemove: () => void | Promise<void>;
-    onSkip: () => void | Promise<void>;
+    /** Each gets the key of the card the user acted on, not of the one shown by the time it fires. */
+    onKeep: (cardKey: string) => void | Promise<void>;
+    onRemove: (cardKey: string) => void | Promise<void>;
+    onSkip: (cardKey: string) => void | Promise<void>;
     onUndo: () => void;
     onRetry: () => void;
     onBusyChange?: (busy: boolean) => void;
@@ -72,6 +73,8 @@ export const SwipeDeck = forwardRef<
   const scale = useSharedValue(1);
   const busy = useSharedValue(0);
   const latched = useSharedValue(0);
+  /** The card under the finger when the drag began. */
+  const dragKey = useSharedValue('');
 
   // Latest callbacks/flags, so animation-completion closures never go stale.
   const latest = useRef(props);
@@ -80,10 +83,10 @@ export const SwipeDeck = forwardRef<
   const thresholdHaptic = () => haptic('light', latest.current.haptics);
   const commitHaptic = () => haptic('select', latest.current.haptics);
   // A decision that fails to persist must not leave an invisible, locked card.
-  const fire = (dir: DeckCommit) => {
+  const fire = (dir: DeckCommit, card: string) => {
     const cb = dir === 'keep' ? latest.current.onKeep : dir === 'remove' ? latest.current.onRemove : latest.current.onSkip;
     Promise.resolve()
-      .then(() => cb())
+      .then(() => cb(card))
       .catch(() => abort());
   };
   const setBusy = (v: boolean) => latest.current.onBusyChange?.(v);
@@ -122,13 +125,15 @@ export const SwipeDeck = forwardRef<
   }, [cardKey, reduce]);
 
   /** JS-side commit (buttons/a11y call it directly; the gesture via runOnJS). */
-  const commitTo = (dir: DeckCommit) => {
+  const commitTo = (dir: DeckCommit, card = latest.current.cardKey) => {
     if (busy.value) return;
-    if ((dir === 'keep' || dir === 'remove') && !latest.current.canDecide) return;
+    // The card changed during the drag: the swipe was not meant for this one.
+    if (card !== latest.current.cardKey) return abort();
+    if ((dir === 'keep' || dir === 'remove') && !latest.current.canDecide) return abort();
     busy.value = 1;
     setBusy(true);
     commitHaptic();
-    const done = () => fire(dir);
+    const done = () => fire(dir, card);
     if (reduce || dir === 'skip') {
       opacity.value = withTiming(0, { duration: motion.reduceMs }, (finished) => {
         if (finished) runOnJS(done)();
@@ -145,7 +150,7 @@ export const SwipeDeck = forwardRef<
     });
   };
 
-  useImperativeHandle(ref, () => ({ commit: commitTo }));
+  useImperativeHandle(ref, () => ({ commit: (dir) => commitTo(dir) }));
 
   const snapBack = () => {
     'worklet';
@@ -167,6 +172,9 @@ export const SwipeDeck = forwardRef<
     .enabled(enabled)
     .activeOffsetX([-12, 12])
     .failOffsetY([-18, 18])
+    .onBegin(() => {
+      dragKey.value = cardKey;
+    })
     .onUpdate((e) => {
       if (busy.value) return;
       x.value = e.translationX;
@@ -186,7 +194,7 @@ export const SwipeDeck = forwardRef<
       const projected = tx + e.velocityX * 0.2;
       const horizontal = Math.abs(tx) > Math.abs(e.translationY);
       if (horizontal && (Math.abs(tx) >= motion.translationThreshold || Math.abs(projected) >= motion.projectedThreshold)) {
-        runOnJS(commitTo)((Math.abs(tx) >= motion.translationThreshold ? tx : projected) > 0 ? 'keep' : 'remove');
+        runOnJS(commitTo)((Math.abs(tx) >= motion.translationThreshold ? tx : projected) > 0 ? 'keep' : 'remove', dragKey.value);
         return;
       }
       snapBack();

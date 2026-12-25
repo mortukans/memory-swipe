@@ -160,6 +160,17 @@ export function defaultKeepIds(group: SimilarGroup, includeFavorites: boolean): 
 }
 
 /**
+ * What stays, given the photos the user tapped in this list (id -> stays?). Their taps win over
+ * the suggestion, also after the group changed because one of its photos vanished. At least
+ * one photo always stays.
+ */
+export function keepIdsFor(group: SimilarGroup, includeFavorites: boolean, choices: Readonly<Record<string, boolean>>): string[] {
+  const suggested = new Set(defaultKeepIds(group, includeFavorites));
+  const keep = group.items.filter((i) => choices[i.id] ?? suggested.has(i.id)).map((i) => i.id);
+  return keep.length > 0 ? keep : [group.bestId];
+}
+
+/**
  * Bring groups up to date with the library without rescanning: `current` holds the photos
  * that still exist and are not set aside. Groups left with one photo disappear, so the
  * list can never suggest removing the only copy left. Untouched groups keep identity.

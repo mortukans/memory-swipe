@@ -195,7 +195,7 @@ export default function Review() {
               accessibilityHint={t('a11y.restoreHint')}
               onRestore={() => {
                 haptic('select', hapticsOn);
-                void pull(id).then(() => announce(t('a11y.queued', { count: Math.max(0, ids.length - 1) })));
+                void pull(id).then((ok) => ok && announce(t('a11y.queued', { count: Math.max(0, ids.length - 1) })));
               }}
             />
           );

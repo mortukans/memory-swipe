@@ -48,10 +48,17 @@ interface SessionState {
   start: (collection: CollectionRef, filter?: MediaFilter | null) => Promise<void>;
   loadCurrentPreview: () => Promise<void>;
   retryPreview: () => Promise<void>;
-  keep: () => Promise<void>;
-  remove: () => Promise<void>;
-  skip: () => void;
-  undo: () => Promise<void>;
+  /** An undo is being saved; the previous card is about to come back. */
+  undoing: boolean;
+  /**
+   * Decide on the current card. `cardId` is the card the user acted on: if another one has
+   * taken its place, nothing is decided and the call throws (the deck then snaps back).
+   */
+  keep: (cardId?: string) => Promise<void>;
+  remove: (cardId?: string) => Promise<void>;
+  skip: (cardId?: string) => void;
+  /** False when there was nothing to undo or another action is still being saved. */
+  undo: () => Promise<boolean>;
   /** Mirror a favourite change into this session's item snapshot. */
   patchItem: (id: string, patch: Partial<MediaItem>) => void;
   reset: () => void;
@@ -63,13 +70,12 @@ let startSeq = 0;
 /** Resolved previews cached for the current session. */
 const previewCache = new Map<string, MediaPreview>();
 
-/** Storage writes are serialised so an undo can never overtake the decision it undoes. */
-let writeChain: Promise<void> = Promise.resolve();
-function enqueueWrite(fn: () => Promise<void>): Promise<void> {
-  const next = writeChain.then(fn, fn);
-  writeChain = next.catch(() => undefined);
-  return next;
-}
+/**
+ * The session whose decision or undo is being saved right now (its startSeq), or -1. Until it
+ * is saved the card on screen is about to change, so any other action is refused: otherwise a
+ * swipe could be saved for a card the session no longer counts as decided.
+ */
+let savingFor = -1;
 
 const fallbackItem = (id: string): MediaItem => ({
   id,
@@ -175,13 +181,14 @@ export const useSession = create<SessionState>((set, get) => ({
   previewLoading: false,
   previewError: false,
   starting: false,
+  undoing: false,
   generation: 0,
 
   start: async (collection, filter = null) => {
     const gen = ++startSeq;
     ++previewSeq; // any in-flight preview from a previous session is now stale
     previewCache.clear();
-    set({ starting: true, generation: gen, collection, filter, state: null, items: {}, eligible: 0, preview: null, previewError: false, previewLoading: false });
+    set({ starting: true, undoing: false, generation: gen, collection, filter, state: null, items: {}, eligible: 0, preview: null, previewError: false, previewLoading: false });
     // Opening from a notification can happen before anything indexed the library:
     // without this, the session saw an empty library and claimed "nothing left".
     await useLibrary.getState().ensureLoaded();
@@ -245,11 +252,12 @@ export const useSession = create<SessionState>((set, get) => ({
     await get().loadCurrentPreview();
   },
 
-  keep: () => applyDecision(get, set, 'keep'),
-  remove: () => applyDecision(get, set, 'remove'),
+  keep: (cardId) => applyDecision(get, set, 'keep', cardId),
+  remove: (cardId) => applyDecision(get, set, 'remove', cardId),
 
-  skip: () => {
+  skip: (cardId) => {
     const st = get().state;
+    refuseIfOvertaken(st, cardId);
     if (!st) return;
     set({ state: skipCard(st) });
     void get().loadCurrentPreview();
@@ -257,17 +265,25 @@ export const useSession = create<SessionState>((set, get) => ({
 
   undo: async () => {
     const st = get().state;
-    if (!st) return;
+    if (!st || savingFor === startSeq) return false;
     const last = st.history[st.history.length - 1];
-    if (!last) return;
+    if (!last) return false;
     // Persist first (same rule as decisions): the undone decision must never survive a crash.
     if (last.type !== 'skip') {
-      await enqueueWrite(() => storage.deleteReviews([last.id]));
+      const gen = (savingFor = startSeq);
+      set({ undoing: true });
+      try {
+        await storage.deleteReviews([last.id]);
+      } finally {
+        if (savingFor === gen) savingFor = -1;
+        if (gen === startSeq) set({ undoing: false });
+      }
       useLibrary.getState().removeReviewed([last.id]);
     }
-    if (get().state !== st) return; // session changed under us
+    if (get().state !== st) return true; // session changed under us
     set({ state: undoCard(st) });
     await get().loadCurrentPreview();
+    return true;
   },
 
   patchItem: (id, patch) => {
@@ -279,25 +295,35 @@ export const useSession = create<SessionState>((set, get) => ({
     ++startSeq;
     ++previewSeq;
     previewCache.clear();
-    set({ collection: null, filter: null, eligible: 0, state: null, items: {}, preview: null, previewError: false, previewLoading: false, starting: false });
+    set({ collection: null, filter: null, eligible: 0, state: null, items: {}, preview: null, previewError: false, previewLoading: false, starting: false, undoing: false });
   },
 }));
+
+/** Throws unless `cardId` (when given) is still the current card and nothing is being saved. */
+function refuseIfOvertaken(st: ReviewState | null, cardId: string | undefined): void {
+  if (savingFor === startSeq || (cardId !== undefined && cardId !== (st ? currentId(st) : undefined))) throw new Error('card_changed');
+}
 
 async function applyDecision(
   get: () => SessionState,
   set: (patch: Partial<SessionState>) => void,
   decision: Decision,
+  cardId: string | undefined,
 ): Promise<void> {
-  const gen = startSeq;
   const st = get().state;
-  if (!st) return;
-  const id = currentId(st);
-  if (!id) return;
+  refuseIfOvertaken(st, cardId);
+  const id = st ? currentId(st) : undefined;
+  if (!st || !id) return;
   const item = get().items[id];
+  const gen = (savingFor = startSeq);
   // Persist first; advance only once the decision is durable.
-  await enqueueWrite(() => storage.putReview({ id, decision, decidedAt: Date.now(), modMarker: item?.modificationTime ?? null }));
+  try {
+    await storage.putReview({ id, decision, decidedAt: Date.now(), modMarker: item?.modificationTime ?? null });
+  } finally {
+    if (savingFor === gen) savingFor = -1;
+  }
+  useLibrary.getState().addReviewed([id]);
   if (gen !== startSeq || get().state !== st) return; // session changed under us
   set({ state: decide(st, decision) });
-  useLibrary.getState().addReviewed([id]);
   await get().loadCurrentPreview();
 }

@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
   /** Every list handed to the iOS delete call. */
   asked: [] as string[][],
   answer: 'confirm' as 'confirm' | 'cancel' | 'silent',
-  beforeExisting: null as null | (() => Promise<void> | void),
+  beforeExisting: null as null | (() => unknown),
   duringDialog: null as null | (() => Promise<void> | void),
   onChange: null as null | (() => void),
   storage: null as unknown as Storage,
@@ -58,6 +58,7 @@ const { useSession } = await import('./session');
 const { useLibrary } = await import('./library');
 const { useSimilar } = await import('./similar');
 const { useSettings } = await import('./settings');
+const { keepIdsFor } = await import('../similar/core');
 const { DEFAULT_SETTINGS } = await import('../storage/types');
 
 const T0 = new Date(2026, 5, 1, 12).getTime();
@@ -73,7 +74,7 @@ beforeEach(async () => {
   setPhotos(photo('a', 1), photo('b', 2), photo('c', 3));
   useSession.getState().reset();
   useQueue.setState({ ids: [], deleting: false, lastResult: null });
-  useSimilar.setState({ status: 'idle', groups: [], done: 0, total: 0 });
+  useSimilar.setState({ status: 'idle', groups: [], choices: {}, done: 0, total: 0 });
   useSettings.setState({ settings: { ...DEFAULT_SETTINGS } });
   useLibrary.setState({ access: 'all', items: [], reviewedIds: new Set(), loadedAt: null, loading: false, error: null });
   await useLibrary.getState().refresh(true);
@@ -138,6 +139,19 @@ describe('swiping', () => {
     expect(await decision('a')).toBeUndefined();
   });
 
+  it('a swipe is never applied to a card that took the place of the one swiped', async () => {
+    const s = () => useSession.getState();
+    await s().start(swipeAll);
+    await s().keep('a');
+    const undo = s().undo(); // still being saved while the finger flicks b away
+    await expect(s().remove('b')).rejects.toThrow('card_changed');
+    await undo;
+    await expect(s().remove('b')).rejects.toThrow('card_changed'); // a is back on top
+    expect([await decision('a'), await decision('b')]).toEqual([undefined, undefined]);
+    await s().remove('a');
+    expect(await decision('a')).toBe('remove');
+  });
+
   it('favourites are not offered unless the user opted in', async () => {
     setPhotos(photo('a', 1), photo('fav', 2, { isFavorite: true }));
     await useLibrary.getState().refresh(true);
@@ -175,6 +189,31 @@ describe('review and delete', () => {
     await useQueue.getState().confirmDelete();
     expect(h.asked).toEqual([]);
     expect(h.photos.size).toBe(3);
+  });
+
+  it('a photo restored during the very last look at the queue is not deleted', async () => {
+    await queue('a', 'b');
+    const read = h.storage.getReviews.bind(h.storage);
+    h.storage.getReviews = async () => {
+      h.storage.getReviews = read;
+      const answer = await read(); // already read, not yet delivered
+      await useQueue.getState().pull('a');
+      return answer;
+    };
+    await useQueue.getState().confirmDelete();
+    expect(h.asked).toEqual([['b']]);
+    expect(await decision('a')).toBe('keep');
+  });
+
+  it('a photo restored right after cancelling the iOS dialog is restored', async () => {
+    await queue('a', 'b');
+    h.answer = 'cancel';
+    h.duringDialog = () => {
+      h.beforeExisting = () => useQueue.getState().pull('a'); // the app is still checking what is left
+    };
+    await useQueue.getState().confirmDelete();
+    expect(await decision('a')).toBe('keep');
+    expect(useQueue.getState().ids).toEqual(['b']);
   });
 
   it('deletes only what was on screen when Delete was pressed', async () => {
@@ -270,6 +309,35 @@ describe('duplicate groups', () => {
     expect(await useSimilar.getState().resolve(g.id, ['a'])).toBeNull();
     expect(await decision('b')).toBeUndefined();
     expect(groups()).toEqual([]);
+  });
+
+  it('a photo tapped to stay still stays after another photo of the group vanished', async () => {
+    await useSimilar.getState().scan();
+    const shown = () => keepIdsFor(groups()[0], false, useSimilar.getState().choices);
+    expect(shown()).toEqual(['c']);
+    useSimilar.getState().choose('a', true);
+    h.photos.delete('b');
+    await useLibrary.getState().refresh(true);
+    await useSimilar.getState().prune();
+    expect(shown().sort()).toEqual(['a', 'c']);
+  });
+
+  it('skipping a group, or deciding on one of its photos, while it is being set aside wins', async () => {
+    await useSimilar.getState().scan();
+    h.beforeExisting = () => useSimilar.getState().dismiss(groups()[0].id);
+    expect(await useSimilar.getState().resolve(groups()[0].id, ['a'])).toBeNull();
+    expect(await h.storage.getReviews()).toEqual([]);
+    await useSimilar.getState().scan();
+    h.beforeExisting = () => h.storage.putReview({ id: 'b', decision: 'keep', decidedAt: 1, modMarker: null });
+    expect(await useSimilar.getState().resolve(groups()[0].id, ['a'])).toBeNull();
+    expect([await decision('b'), await decision('c')]).toEqual(['keep', undefined]);
+  });
+
+  it('counts only photos that were really set aside', async () => {
+    await useSimilar.getState().scan();
+    h.photos.delete('b');
+    expect(await useSimilar.getState().resolve(groups()[0].id, ['a'])).toBe(1);
+    expect(await decision('b')).toBeUndefined();
   });
 
   it('coming back to the list drops photos that were deleted or set aside meanwhile', async () => {

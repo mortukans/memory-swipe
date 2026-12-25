@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { createDecisionClock } from './decisionClock';
 import {
   DEFAULT_SETTINGS,
   type ReviewRow,
@@ -86,6 +87,8 @@ export function createStorage(): Storage {
     return next;
   }
 
+  const clock = createDecisionClock();
+
   return {
     async init() {
       await db();
@@ -111,6 +114,7 @@ export function createStorage(): Storage {
     },
     async putReviews(rows) {
       if (rows.length === 0) return;
+      clock.note(rows.map((r) => r.id));
       const d = await db();
       await inOrder(() =>
         d.withTransactionAsync(async () => {
@@ -128,14 +132,18 @@ export function createStorage(): Storage {
     },
     async deleteReviews(ids) {
       if (ids.length === 0) return;
+      clock.note(ids);
       const d = await db();
       const placeholders = ids.map(() => '?').join(',');
       await inOrder(() => d.runAsync(`DELETE FROM asset_review WHERE id IN (${placeholders})`, ...ids));
     },
     async clearReviews() {
+      clock.noteAll();
       const d = await db();
       await inOrder(() => d.runAsync('DELETE FROM asset_review'));
     },
+    decisionMark: clock.mark,
+    decisionsChangedSince: clock.changedSince,
 
     async getFingerprints() {
       const d = await db();

@@ -53,6 +53,7 @@ export default function Swipe() {
   const previewLoading = useSession((s) => s.previewLoading);
   const previewError = useSession((s) => s.previewError);
   const starting = useSession((s) => s.starting);
+  const undoing = useSession((s) => s.undoing);
   const keep = useSession((s) => s.keep);
   const remove = useSession((s) => s.remove);
   const skip = useSession((s) => s.skip);
@@ -128,8 +129,10 @@ export default function Swipe() {
   };
 
   const onUndo = () => {
-    void undo();
-    announce(t('a11y.undone'));
+    undo().then(
+      (ok) => ok && announce(t('a11y.undone')),
+      () => undefined, // could not be saved: the card stays as it was
+    );
   };
 
   const mediaLabels = { loading: t('loading.photo'), errorTitle: t('loading.error'), errorBody: t('loading.errorBody'), retry: t('action.retry') };
@@ -137,7 +140,7 @@ export default function Swipe() {
   const kindLabel = cur?.kind === 'video' ? t('a11y.video') : t('a11y.photo');
   const cardLabel = [kindLabel, t('a11y.indexOf', { index: Math.min(idx + 1, total), total }), caption, meta].filter(Boolean).join(', ');
   const cardMinHeight = Math.min(width * 1.15, 452);
-  const canDecide = !previewError && !mediaFailed && !starting;
+  const canDecide = !previewError && !mediaFailed && !starting && !undoing;
   const exhausted = mine && !starting && total === 0;
   const queued = c?.queued ?? 0;
 
@@ -187,9 +190,9 @@ export default function Swipe() {
               canDecide={canDecide}
               canUndo={state ? canUndo(state) : false}
               active={focused}
-              onKeep={() => keep()}
-              onRemove={() => remove().then(() => announce(t('a11y.queued', { count: queued + 1 })))}
-              onSkip={() => skip()}
+              onKeep={(card) => keep(card)}
+              onRemove={(card) => remove(card).then(() => announce(t('a11y.queued', { count: queued + 1 })))}
+              onSkip={(card) => skip(card)}
               onUndo={onUndo}
               onRetry={() => {
                 setMediaFailed(false);
@@ -211,7 +214,7 @@ export default function Swipe() {
             onSkip={() => deckRef.current?.commit('skip')}
             onKeep={() => deckRef.current?.commit('keep')}
             canUndo={state ? canUndo(state) : false}
-            disabled={animating || starting}
+            disabled={animating || starting || undoing}
             decisionsDisabled={!canDecide}
             labels={actionLabels}
           />

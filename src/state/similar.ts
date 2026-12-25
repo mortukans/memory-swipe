@@ -17,11 +17,15 @@ interface SimilarState {
   total: number;
   /** Groups found so far — populated progressively while `status` is 'scanning'. */
   groups: SimilarGroup[];
+  /** Photos the user tapped in the list: id -> stays? Kept here so they survive a changed group. */
+  choices: Record<string, boolean>;
+  choose: (id: string, stays: boolean) => void;
   scan: () => Promise<void>;
   /**
    * Keep `keepIds`, set the rest of the group aside for deletion, and drop the group from the list.
-   * Returns how many were set aside, or null when none of the photos to keep exists any more:
-   * then nothing is set aside and the outdated group is corrected instead.
+   * Returns how many were set aside, or null when nothing was: none of the photos to keep exists
+   * any more (the outdated group is corrected), the group was skipped or changed meanwhile, or
+   * the user decided on one of its photos elsewhere in the meantime.
    */
   resolve: (groupId: string, keepIds: string[]) => Promise<number | null>;
   /** Drop photos that were deleted or set aside since the scan. Cheap; no rescan. */
@@ -38,13 +42,16 @@ export const useSimilar = create<SimilarState>((set, get) => ({
   done: 0,
   total: 0,
   groups: [],
+  choices: {},
+
+  choose: (id, stays) => set({ choices: { ...get().choices, [id]: stays } }),
 
   scan: async () => {
     if (get().status === 'scanning') return;
     const seq = ++scanSeq;
     // Fresh results each run, but keep the screen's list in place until the first
     // group of the new scan arrives so it doesn't flash empty.
-    set({ status: 'scanning', done: 0, total: 0, groups: [] });
+    set({ status: 'scanning', done: 0, total: 0, groups: [], choices: {} });
     try {
       await useLibrary.getState().ensureLoaded();
       await ensureStorageReady();
@@ -125,7 +132,8 @@ export const useSimilar = create<SimilarState>((set, get) => ({
 
   resolve: async (groupId, keepIds) => {
     const g = get().groups.find((x) => x.id === groupId);
-    if (!g) return 0;
+    if (!g) return null;
+    const mark = storage.decisionMark();
     const keep = new Set(keepIds);
     const alive = await media.existing(g.items.map((i) => i.id));
     if (!keepIds.some((id) => alive.has(id))) {
@@ -133,8 +141,11 @@ export const useSimilar = create<SimilarState>((set, get) => ({
       set({ groups: get().groups.flatMap((x) => (x.id === groupId ? pruneGroups([x], current) : [x])) });
       return null;
     }
+    if (!get().groups.some((x) => x.id === groupId)) return null;
+    if (storage.decisionsChangedSince(mark, g.items.map((i) => i.id))) return null;
     const now = Date.now();
-    const rows = g.items.map((it) => ({
+    // A photo that is gone is not queued: it was not on offer any more.
+    const rows = g.items.filter((it) => alive.has(it.id)).map((it) => ({
       id: it.id,
       decision: keep.has(it.id) ? ('keep' as const) : ('remove' as const),
       decidedAt: now,
@@ -151,7 +162,11 @@ export const useSimilar = create<SimilarState>((set, get) => ({
     try {
       const aside = new Set((await storage.getReviews()).filter((r) => r.decision === 'remove').map((r) => r.id));
       const current = new Map(useLibrary.getState().items.filter((i) => !aside.has(i.id)).map((i) => [i.id, i] as const));
-      set({ groups: pruneGroups(get().groups, current) });
+      const before = get().groups;
+      // Hearted (or un-hearted) since it was tapped: the favourite rule decides again.
+      const choices = { ...get().choices };
+      for (const g of before) for (const i of g.items) if (current.has(i.id) && current.get(i.id)!.isFavorite !== i.isFavorite) delete choices[i.id];
+      set({ groups: pruneGroups(before, current), choices });
     } catch {
       /* keep the list; resolve() checks the library again before setting anything aside */
     }

@@ -8,11 +8,14 @@ import { DatabaseSync } from 'node:sqlite';
  */
 export function createFakeExpoSqlite() {
   const files = new Map<string, DatabaseSync>();
-  const hop = () => new Promise<void>((r) => setImmediate(r));
+  let life = 0;
   const open = (name: string) => {
     let raw = files.get(name);
     if (!raw) files.set(name, (raw = new DatabaseSync(':memory:')));
     const db = raw;
+    const born = life;
+    // Calls of a process that was killed never reach the database and never return.
+    const hop = () => new Promise<void>((r) => setImmediate(() => (born === life ? r() : undefined)));
     const api = {
       async execAsync(sql: string) {
         await hop();
@@ -43,5 +46,18 @@ export function createFakeExpoSqlite() {
     };
     return api;
   };
-  return { openDatabaseAsync: async (name: string) => open(name) };
+  return {
+    openDatabaseAsync: async (name: string) => open(name),
+    /** The app is killed: unfinished work is lost and SQLite rolls back an open transaction. */
+    kill() {
+      life++;
+      for (const db of files.values()) if (db.isTransaction) db.exec('ROLLBACK');
+    },
+    /** Direct access, for looking at or preparing what is on disk. */
+    raw(name: string) {
+      let db = files.get(name);
+      if (!db) files.set(name, (db = new DatabaseSync(':memory:')));
+      return db;
+    },
+  };
 }

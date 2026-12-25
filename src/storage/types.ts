@@ -79,6 +79,10 @@ export interface Storage {
   deleteReviews(ids: string[]): Promise<void>;
   /** Reset progress: clears all decisions. Never touches any media. */
   clearReviews(): Promise<void>;
+  /** A point in the order of decision changes, for `decisionsChangedSince`. */
+  decisionMark(): number;
+  /** Was a decision for one of `ids` changed (even if not written yet) after `mark`? */
+  decisionsChangedSince(mark: number, ids: readonly string[]): boolean;
 
   /** Cached photo fingerprints (duplicate / similar detection). mod = asset modificationTime. */
   getFingerprints(): Promise<Map<string, { hash: string; mod: number | null }>>;

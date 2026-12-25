@@ -40,8 +40,9 @@ interface QueueState {
   lastResult: DeleteResult | null;
 
   load: () => Promise<void>;
-  pull: (id: string) => Promise<void>;
-  clearAll: () => Promise<void>;
+  /** Restore one / all. False when it is too late: iOS already has the list and is asking. */
+  pull: (id: string) => Promise<boolean>;
+  clearAll: () => Promise<boolean>;
   /** Delete `shown` (the ids on screen when the user pressed Delete; defaults to the whole list). */
   confirmDelete: (shown?: string[]) => Promise<DeleteResult>;
 }
@@ -86,17 +87,20 @@ export const useQueue = create<QueueState>((set, get) => ({
   },
 
   pull: async (id) => {
-    if (handedOver) return;
+    if (handedOver) return false;
     // Remove from the deletion queue by turning it into a kept (still reviewed) item.
     await storage.putReview({ id, decision: 'keep', decidedAt: Date.now(), modMarker: null });
     set({ ids: get().ids.filter((x) => x !== id) });
+    return true;
   },
 
   clearAll: async () => {
-    if (handedOver) return;
+    if (handedOver) return false;
     const ids = get().ids;
     await storage.putReviews(ids.map((id) => ({ id, decision: 'keep' as const, decidedAt: Date.now(), modMarker: null })));
-    set({ ids: [] });
+    const kept = new Set(ids); // a photo set aside in the meantime stays on the list
+    set({ ids: get().ids.filter((id) => !kept.has(id)) });
+    return true;
   },
 
   confirmDelete: async (shown) => {
@@ -112,7 +116,13 @@ export const useQueue = create<QueueState>((set, get) => ({
       // 1. Revalidate existence just before deleting.
       const live = await media.existing(ids);
       // Last look at the durable decisions: anything undone or restored meanwhile is out.
-      const reviews = await storage.getReviews();
+      // An undo or restore made while this read is running is not in its answer: read again.
+      let mark = storage.decisionMark();
+      let reviews = await storage.getReviews();
+      while (storage.decisionsChangedSince(mark, ids)) {
+        mark = storage.decisionMark();
+        reviews = await storage.getReviews();
+      }
       handedOver = true;
       const marked = new Set(reviews.filter((r) => r.decision === 'remove').map((r) => r.id));
       const present = ids.filter((id) => marked.has(id) && live.has(id));
@@ -129,6 +139,7 @@ export const useQueue = create<QueueState>((set, get) => ({
         } catch {
           cancelled = true; // user cancelled or the call failed; reconciliation below tells the truth
         }
+        handedOver = false; // iOS has answered: a restore counts again
         const stillThere = await media.existing(present);
         for (const id of present) if (!stillThere.has(id)) deleted.add(id);
         if (cancelled && deleted.size > 0) cancelled = false; // partial success is not a cancel
