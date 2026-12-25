@@ -89,9 +89,8 @@ private func onThisDayAssets(for day: Date) -> [PHAsset] {
   return out
 }
 
-/// The photo, cropped to the widget's shape at the widget's size. WidgetKit refuses an entry whose
-/// picture has too many pixels and keeps showing the grey placeholder instead; Photos fills the
-/// short side only, so a panorama (or a loosely sized rendition) could come back far too large.
+/// The photo, cropped to the widget's shape and size. A picture wider than the widget stretches the
+/// view, which pushed the "3 years ago" text off the left edge (seen with a panorama).
 private func loadImage(_ asset: PHAsset, fitting size: CGSize) -> UIImage? {
   let options = PHImageRequestOptions()
   options.isSynchronous = true
