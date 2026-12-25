@@ -51,8 +51,16 @@ struct MemoryEntry: TimelineEntry {
 
 private let deepLink = URL(string: "memoryswipe:///swipe?kind=on-this-day")!
 
+/// Always Gregorian, like the app: a device set to another calendar (Japanese, Persian…)
+/// would otherwise look up the wrong day.
+private var gregorian: Calendar {
+  var c = Calendar(identifier: .gregorian)
+  c.timeZone = .current
+  return c
+}
+
 private func onThisDayAssets(for day: Date) -> [PHAsset] {
-  let cal = Calendar.current
+  let cal = gregorian
   let today = cal.dateComponents([.year, .month, .day], from: day)
   guard let year = today.year, let month = today.month, let dayOfMonth = today.day else { return [] }
   var ranges: [NSPredicate] = []
@@ -114,7 +122,8 @@ private func makeEntry(at date: Date, size: CGSize) -> MemoryEntry {
   for offset in 0..<min(assets.count, 6) {
     let asset = assets[(start + offset) % assets.count]
     if let image = loadImage(asset, fitting: size) {
-      let years = Calendar.current.dateComponents([.year], from: asset.creationDate ?? date, to: date).year ?? 1
+      // Calendar years, not elapsed time: a photo from 18:00 two years ago is "2 years ago" all day.
+      let years = gregorian.component(.year, from: date) - gregorian.component(.year, from: asset.creationDate ?? date)
       return MemoryEntry(date: date, kind: .memory, image: image, yearsAgo: max(1, years), total: assets.count)
     }
   }

@@ -15,6 +15,7 @@ import { Screen } from '../../src/ui/components/Screen';
 import { T } from '../../src/ui/components/Text';
 import { Tile } from '../../src/ui/components/Tile';
 import { useTheme } from '../../src/ui/theme';
+import { useToday } from '../../src/ui/useToday';
 import { useThumbs } from '../../src/ui/useThumbs';
 
 /** Discover: the editorial front page. Hero prints are your own recent photos. */
@@ -49,7 +50,8 @@ export default function Discover() {
   const photoCount = useMemo(() => onlyKind(reviewable, 'photo').length, [reviewable]);
   const videoCount = useMemo(() => onlyKind(reviewable, 'video').length, [reviewable]);
   const sessionCount = Math.min(SESSION_SIZE, unreviewed.length);
-  const todayCount = useMemo(() => onThisDay(reviewable).length, [reviewable]);
+  const today = useToday();
+  const todayCount = useMemo(() => onThisDay(reviewable, new Date(today)).length, [reviewable, today]);
   const heroItems = useMemo(() => onlyKind(unreviewed, 'photo').slice(0, 3), [unreviewed]);
   const thumbs = useThumbs(heroItems, 3);
   const heroUris = heroItems.map((i) => thumbs[i.id]);
