@@ -72,17 +72,18 @@ export default function Review() {
   };
 
   const onDelete = () => {
+    const shown = ids; // exactly what is on screen now; nothing added later is included
     Alert.alert(t('review.confirm'), t('review.confirmBody'), [
       { text: t('action.cancel'), style: 'cancel', onPress: restoreFocus },
       {
-        text: t('action.delete', { count: ids.length }),
+        text: t('action.delete', { count: shown.length }),
         style: 'destructive',
         onPress: () => {
           void (async () => {
             haptic('remove', hapticsOn);
             let msg: string | null = null;
             try {
-              const r = await confirmDelete();
+              const r = await confirmDelete(shown);
               const parts: string[] = [];
               if (r.deleted > 0) parts.push(t('review.deleted', { count: r.deleted }));
               if (r.deleted > 0 && r.remaining > 0) parts.push(t('review.partial', { count: r.remaining }));

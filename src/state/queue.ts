@@ -8,7 +8,9 @@ import { useSession } from './session';
  * The deletion review queue: everything the user has marked for deletion, read
  * from durable storage (so it spans sessions and survives restarts). This is the
  * only place that actually deletes, and it follows the handoff's rules:
- *   1. revalidate every queued id still exists right before deleting,
+ *   1. only ids that were on screen when the user confirmed, still exist, AND are still
+ *      marked 'remove' in durable storage at the last moment are handed over — an undo
+ *      or a restore always wins over a stale list,
  *   2. hand the survivors to the system delete (iOS shows its own confirmation),
  *   3. ALWAYS reconcile what truly went by re-checking existence afterwards —
  *      on success as well as on rejection — and only clear confirmed ids,
@@ -40,8 +42,12 @@ interface QueueState {
   load: () => Promise<void>;
   pull: (id: string) => Promise<void>;
   clearAll: () => Promise<void>;
-  confirmDelete: () => Promise<DeleteResult>;
+  /** Delete `shown` (the ids on screen when the user pressed Delete; defaults to the whole list). */
+  confirmDelete: (shown?: string[]) => Promise<DeleteResult>;
 }
+
+/** True once iOS has the list: from then on a restore can no longer take a photo off it. */
+let handedOver = false;
 
 export const useQueue = create<QueueState>((set, get) => ({
   ids: [],
@@ -80,21 +86,24 @@ export const useQueue = create<QueueState>((set, get) => ({
   },
 
   pull: async (id) => {
+    if (handedOver) return;
     // Remove from the deletion queue by turning it into a kept (still reviewed) item.
     await storage.putReview({ id, decision: 'keep', decidedAt: Date.now(), modMarker: null });
     set({ ids: get().ids.filter((x) => x !== id) });
   },
 
   clearAll: async () => {
+    if (handedOver) return;
     const ids = get().ids;
     await storage.putReviews(ids.map((id) => ({ id, decision: 'keep' as const, decidedAt: Date.now(), modMarker: null })));
     set({ ids: [] });
   },
 
-  confirmDelete: async () => {
-    const ids = get().ids;
-    set({ deleting: true });
+  confirmDelete: async (shown) => {
+    const ids = shown ?? get().ids;
     let result: DeleteResult = { requested: ids.length, deleted: 0, remaining: ids.length, unavailable: 0, cancelled: false, failed: false };
+    if (get().deleting) return result;
+    set({ deleting: true });
     try {
       // 0. Without Photos access every existence check fails; that must never read as "unavailable".
       const access = await media.getAccess();
@@ -102,8 +111,12 @@ export const useQueue = create<QueueState>((set, get) => ({
       if (access !== 'all' && access !== 'limited') throw new Error('no_access');
       // 1. Revalidate existence just before deleting.
       const live = await media.existing(ids);
-      const present = ids.filter((id) => live.has(id));
-      const unavailable = ids.filter((id) => !live.has(id));
+      // Last look at the durable decisions: anything undone or restored meanwhile is out.
+      const reviews = await storage.getReviews();
+      handedOver = true;
+      const marked = new Set(reviews.filter((r) => r.decision === 'remove').map((r) => r.id));
+      const present = ids.filter((id) => marked.has(id) && live.has(id));
+      const unavailable = ids.filter((id) => marked.has(id) && !live.has(id));
 
       const deleted = new Set<string>();
       let cancelled = false;
@@ -124,17 +137,20 @@ export const useQueue = create<QueueState>((set, get) => ({
 
       // 4. Durable cleanup: drop what truly went and what no longer exists; keep the rest queued.
       const clear = [...deleted, ...unavailable];
-      await storage.deleteReviews(clear);
+      // If this write fails the photos are still gone: they show up as "unavailable" next time.
+      await storage.deleteReviews(clear).catch(() => undefined);
       useLibrary.getState().forget(clear);
-      const remaining = ids.filter((id) => !deleted.has(id) && live.has(id));
+      const cleared = new Set(clear);
+      const remaining = present.filter((id) => !deleted.has(id));
 
       result = { requested: ids.length, deleted: deleted.size, remaining: remaining.length, unavailable: unavailable.length, cancelled, failed };
-      set({ ids: remaining });
+      set({ ids: get().ids.filter((id) => marked.has(id) && !cleared.has(id)) });
       // An active swipe session may still reference these ids.
       if (clear.length > 0) useSession.getState().reset();
     } catch {
       result = { ...result, failed: true };
     } finally {
+      handedOver = false;
       set({ deleting: false, lastResult: result });
     }
     return result;
